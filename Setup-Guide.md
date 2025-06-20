@@ -152,7 +152,7 @@ Start the FastAPI server using Uvicorn.
   uvicorn src.api.main:app --host 0.0.0.0 --port 80
   ```
 
-Access the API at `http://localhost:80`. The interactive API docs are available at `http://localhost:80/docs` (WIP).
+Access the API at `http://localhost:80`. The interactive API docs are available at `http://localhost:80/docs`.
 
 ### 7. Run Tests
 
