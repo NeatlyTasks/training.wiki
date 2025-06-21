@@ -4,7 +4,7 @@ This guide provides detailed instructions for using the **Member** endpoints of 
 The base URL for all member-related endpoints is `/members`.
 
 ## Authentication
-Most endpoints require a valid JWT token obtained via the authentication process (see [Authentication Guide](#)). Include the token in the `Authorization` header as `Bearer <token>`.
+Most endpoints require a valid JWT token obtained via the authentication process (see [Authentication Guide](https://github.com/NeatlyTasks/training/wiki/Endpoint-Guide:-Authentication)). Include the token in the `Authorization` header as `Bearer <token>`.
 
 ## Endpoints
 
