@@ -1,5 +1,3 @@
-# Neatly Backend API Setup Guide
-
 This guide walks you through setting up the Neatly backend API service, which uses FastAPI, SQLAlchemy, PostgreSQL, and Pydantic. Follow these steps to clone the repository, set up the environment, and run the server or tests.
 
 ## Prerequisites
