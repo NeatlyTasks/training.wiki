@@ -23,7 +23,7 @@ To begin using the Neatly API, familiarize yourself with the following key secti
 ## How to Use This Wiki
 - **Developers**: Use the [Backend Setup Guide](https://github.com/NeatlyTasks/training/wiki/Backend-Setup-Guide) to configure the backend and the endpoint guides to integrate with the API.
 - **End Users**: Refer to the endpoint guides for detailed instructions on interacting with the API, including example requests and error codes.
-- **Support**: For questions or issues, contact the Neatly API support team at [support@neatly.app](mailto:support@neatly.app).
+- **Support**: For questions or issues, contact the Neatly API support team at [support@neatly.app](mailto:support@neatly.app) (WIP).
 
 ## Contributing
 This wiki is a living document. If you have suggestions for improvements or additional documentation, please reach out to the Neatly team.
