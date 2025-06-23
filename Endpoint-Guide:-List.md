@@ -4,7 +4,7 @@ This guide provides detailed instructions for using the **List** and **List Item
 The base URL for all list-related endpoints is `/list`.
 
 ## Authentication
-All endpoints require a valid JWT token obtained via the authentication process (see [Authentication Endpoint Guide](Authentication_Endpoint_Guide.md)). Include the token in the `Authorization` header as `Bearer <token>`.
+All endpoints require a valid JWT token obtained via the authentication process (see [Authentication Endpoint Guide](https://github.com/NeatlyTasks/training/wiki/Endpoint-Guide:-Authentication)). Include the token in the `Authorization` header as `Bearer <token>`.
 
 ## Endpoints
 
