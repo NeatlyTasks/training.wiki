@@ -78,7 +78,7 @@ All endpoints require a valid JWT token obtained via the authentication process 
   -d '{"title": "Updated Groceries"}'
   ```
 
-### 3. 删除列表
+### 3. Delete a List
 - **Endpoint**: `DELETE /list/{list_id}`
 - **Description**: Delete an existing list. Only the list's author can delete it.
 - **Parameters**:
