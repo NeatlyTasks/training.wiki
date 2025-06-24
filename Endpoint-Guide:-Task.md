@@ -4,7 +4,7 @@ This guide provides detailed instructions for using the **Task** endpoints of th
 The base URL for all task-related endpoints is `/task`.
 
 ## Authentication
-All endpoints require a valid JWT token obtained via the authentication process (see [Authentication Endpoint Guide](Authentication_Endpoint_Guide.md)). Include the token in the `Authorization` header as `Bearer <token>`.
+All endpoints require a valid JWT token obtained via the authentication process (see [Authentication Endpoint Guide](https://github.com/NeatlyTasks/training/wiki/Endpoint-Guide:-Authentication)). Include the token in the `Authorization` header as `Bearer <token>`.
 
 ## Endpoints
 
