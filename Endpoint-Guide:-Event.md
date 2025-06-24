@@ -1,4 +1,4 @@
-This guide provides detailed instructions for using the **Event** endpoints of the Neatly backend API. These endpoints allow authenticated users to manage events within their household, including creating, updating, deleting, searching, and managing event attendees. All endpoints require authentication.
+This guide provides detailed instructions for using the **Event** endpoints of the Neatly backend API. These endpoints allow authenticated users to manage events within their household, including creating, updating, deleting, searching, managing attendees, and tags. All endpoints require authentication.
 
 ## Base URL
 The base URL for all event-related endpoints is `/events`.
@@ -24,7 +24,7 @@ All endpoints require a valid JWT token obtained via the authentication process 
     "visibility": "string", // Optional (e.g., "public", "private")
     "project_id": 1, // Optional
     "attendee_ids": [1, 2], // Optional
-    "tag_ids": [1, 2] // Optional
+    "tag_ids": [1, 2] // Optional (array of tag IDs)
   }
   ```
 - **Response**: The created event's details, including attendees and tags.
@@ -46,10 +46,7 @@ All endpoints require a valid JWT token obtained via the authentication process 
       {"id": 1, "username": "john_doe", "email": "john@example.com", ...},
       {"id": 2, "username": "jane_doe", "email": "jane@example.com", ...}
     ],
-    "tags": [
-      {"id": 1, "name": "tag1", ...},
-      {"id": 2, "name": "tag2", ...}
-    ]
+    "tag_ids": [1, 2]
   }
   ```
 - **Status Codes**:
@@ -80,8 +77,8 @@ All endpoints require a valid JWT token obtained via the authentication process 
     "recurrence_interval": 1, // Optional
     "visibility": "string", // Optional
     "project_id": 1, // Optional
-    "attendees": [1, 2], // Optional
-    "tags": [1, 2] // Optional
+    "attendee_ids": [1, 2], // Optional
+    "tag_ids": [1, 2] // Optional
   }
   ```
 - **Response**: Updated event details (same format as creation response).
@@ -95,7 +92,7 @@ All endpoints require a valid JWT token obtained via the authentication process 
   curl -X PUT "https://api.neatly.app/events/1" \
   -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
-  -d '{"title": "Updated Meeting", "attendees": [1, 3]}'
+  -d '{"title": "Updated Meeting", "attendee_ids": [1, 3], "tag_ids": [1, 3]}'
   ```
 
 ### 3. Delete an Event
@@ -131,7 +128,8 @@ All endpoints require a valid JWT token obtained via the authentication process 
     "visibility": "string", // Optional
     "project_id": 1, // Optional
     "author_id": 1, // Optional
-    "household_id": 1 // Optional (must match user's household)
+    "household_id": 1, // Optional (must match user's household)
+    "tag_ids": [1, 2] // Optional
   }
   ```
 - **Response**: List of matching events (same format as creation response).
@@ -143,7 +141,7 @@ All endpoints require a valid JWT token obtained via the authentication process 
   curl -X POST "https://api.neatly.app/events/search/" \
   -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
-  -d '{"title": "Meeting"}'
+  -d '{"title": "Meeting", "tag_ids": [1]}'
   ```
 
 ### 5. Add an Attendee to an Event
@@ -192,20 +190,68 @@ All endpoints require a valid JWT token obtained via the authentication process 
   -H "Authorization: Bearer <token>"
   ```
 
+### 7. Add a Tag to an Event
+- **Endpoint**: `POST /events/{event_id}/tags/`
+- **Description**: Add a tag to an existing event within the user's household. If the tag does not exist, it is created.
+- **Parameters**:
+  - `event_id` (path, integer): The ID of the event to which the tag will be added.
+- **Request Body**:
+  ```json
+  {
+    "name": "string" // The name of the tag
+  }
+  ```
+- **Response**: Details of the associated tag.
+  ```json
+  {
+    "id": 1,
+    "name": "string",
+    "active": true
+  }
+  ```
+- **Status Codes**:
+  - `201 Created`: Tag added successfully.
+  - `400 Bad Request`: Tag name is empty or already associated with the event.
+  - `404 Not Found`: Event not found or not in the user's household.
+- **Example**:
+  ```bash
+  curl -X POST "https://api.neatly.app/events/1/tags/" \
+  -H "Authorization: Bearer <token>" \
+  -H "Content-Type: application/json" \
+  -d '{"name": "Urgent"}'
+  ```
+
+### 8. Remove a Tag from an Event game
+- **Endpoint**: `DELETE /events/{event_id}/tags/{tag_id}`
+- **Description**: Remove a tag from an event. If the tag has no other associations, it is deleted from the database.
+- **Parameters**:
+  - `event_id` (path, integer): The ID of the event from which the tag will be removed.
+  - `tag_id` (path, integer): The ID of the tag to remove.
+- **Response**: No content.
+- **Status Codes**:
+  - `204 No Content`: Tag removed successfully.
+  - `404 Not Found`: Event or tag not found, or tag not associated with the event.
+- **Example**:
+  ```bash
+  curl -X DELETE "https://api.neatly.app/events/1/tags/1" \
+  -H "Authorization: Bearer <token>"
+  ```
+
 ## Error Codes Summary
 | Status Code | Description |
 |-------------|-------------|
 | `200 OK` | Request successful. |
-| `201 Created` | Resource created successfully (e.g., new event or attendee). |
-| `204 No Content` | Resource deleted successfully. |
+| `201 Created` | Resource created successfully (e.g., new event, attendee, or tag association). |
+| `204 No Content` | Resource deleted successfully (e.g., event or tag association). |
 | `400 Bad Request` | Invalid request (e.g., invalid attendee/tag IDs or member already an attendee). |
 | `403 Forbidden` | User not authorized (e.g., not the event's author or attendee). |
-| `404 Not Found` | Resource not found (e.g., event, member, or specific event ID). |
+| `404 Not Found` | Resource not found (e.g., event, member, tag, or specific event ID). |
 
 ## Notes
 - All endpoints are restricted to the authenticated user's household for security.
 - The `start_time` and `end_time` fields use UTC in ISO 8601 format (e.g., `2025-06-21T15:00:00Z`).
 - Only the event's author can update or delete an event, but attendees can add or remove themselves.
-- For further details on authentication or other endpoints, refer to the respective API guides.
+- Tags associated with events are managed dynamically; adding a tag creates it if it doesn't exist, and removing a tag deletes it if it has no other associations.
+- For further details on authentication or other endpoints, refer to the respective API guides (e.g., [Authentication Endpoint Guide](Authentication_Endpoint_Guide.md), [Task Endpoint Guide](Task_Endpoint_Guide.md)).
 
 For questions or support, contact the Neatly API support team at [support@neatly.app](mailto:support@neatly.app).
