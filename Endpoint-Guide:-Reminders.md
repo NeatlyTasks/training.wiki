@@ -4,7 +4,7 @@ This guide provides detailed instructions for using the **Reminders** endpoints 
 The base URL for all reminder-related endpoints is `/reminders`.
 
 ## Authentication
-All endpoints require a valid JWT token obtained via the authentication process (see [Authentication Endpoint Guide](https://github.com/NeatlyTasks/training/wiki/Endpoint-Guide:-Authentication)). Include the token in the `Authorization` header as `Bearer <token>`.
+All endpoints require a valid JWT token obtained via the authentication process (see [Authentication Endpoint Guide](Authentication_Endpoint_Guide)). Include the token in the `Authorization` header as `Bearer <token>`.
 
 ## Endpoints
 
@@ -127,43 +127,45 @@ All endpoints require a valid JWT token obtained via the authentication process 
 
 ### 5. Add a Tag to a Reminder
 - **Endpoint**: `POST /reminders/{reminder_id}/tags/`
-- **Description**: Associate a tag with a reminder. The reminder and tag must exist within the user's household.
+- **Description**: Add a tag to an existing reminder within the user's household. If the tag does not exist, it is created.
 - **Parameters**:
-  - `reminder_id` (path, integer): The ID of the reminder.
+  - `reminder_id` (path, integer): The ID of the reminder to which the tag will be added.
 - **Request Body**:
   ```json
   {
-    "tag_id": 1
+    "name": "string" // The name of the tag
   }
   ```
-- **Response**:
+- **Response**: Details of the associated tag.
   ```json
   {
-    "message": "Tag added to reminder"
+    "id": 1,
+    "name": "string",
+    "active": true
   }
   ```
 - **Status Codes**:
   - `201 Created`: Tag added successfully.
-  - `400 Bad Request`: Tag already associated with the reminder.
-  - `404 Not Found`: Reminder or tag not found.
+  - `400 Bad Request`: Tag name is empty or already associated with the reminder.
+  - `404 Not Found`: Reminder not found or not in the user's household.
 - **Example**:
   ```bash
   curl -X POST "https://api.neatly.app/reminders/1/tags/" \
   -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
-  -d '{"tag_id": 1}'
+  -d '{"name": "Urgent"}'
   ```
 
 ### 6. Remove a Tag from a Reminder
 - **Endpoint**: `DELETE /reminders/{reminder_id}/tags/{tag_id}`
-- **Description**: Disassociate a tag from a reminder. The tag must be currently associated with the reminder.
+- **Description**: Remove a tag from a reminder. If the tag has no other associations, it is deleted from the database.
 - **Parameters**:
-  - `reminder_id` (path, integer): The ID of the reminder.
+  - `reminder_id` (path, integer): The ID of the reminder from which the tag will be removed.
   - `tag_id` (path, integer): The ID of the tag to remove.
 - **Response**: No content.
 - **Status Codes**:
   - `204 No Content`: Tag removed successfully.
-  - `404 Not Found`: Reminder, tag, or tag association not found.
+  - `404 Not Found`: Reminder or tag not found, or tag not associated with the reminder.
 - **Example**:
   ```bash
   curl -X DELETE "https://api.neatly.app/reminders/1/tags/1" \
@@ -185,6 +187,7 @@ All endpoints require a valid JWT token obtained via the authentication process 
 - The `household_id` in the request must match the user's selected household, enforced by the JWT token.
 - Reminders can be linked to events or tasks via `event_id` or `task_id`, but these are optional.
 - The `delivery_method` field specifies how the reminder is sent (e.g., "email", "push"), but its implementation depends on the application's configuration.
+- Tags associated with reminders are managed dynamically; adding a tag creates it if it doesn't exist, and removing a tag deletes it if it has no other associations.
 - For further details on authentication or other endpoints, refer to the respective API guides (e.g., [Authentication Endpoint Guide](Authentication_Endpoint_Guide.md), [Event Endpoint Guide](Event_Endpoint_Guide.md)).
 
 For questions or support, contact the Neatly API support team at [support@neatly.app](mailto:support@neatly.app).
