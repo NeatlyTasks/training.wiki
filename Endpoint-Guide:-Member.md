@@ -14,17 +14,27 @@ Most endpoints require a valid JWT token obtained via the authentication process
 - **Request Body**:
   ```json
   {
-    "username": "string",
-    "email": "string",
-    "password": "string"
+    "first_name": "string", // Required
+    "username": "string",   // Required
+    "email": "string",      // Required
+    "password": "string",   // Required
+    "last_name": "string",  // Optional
+    "gender": "string",     // Optional, must be "Male" or "Female"
+    "age": 0,               // Optional, integer
+    "role": "string"        // Optional, must be "Child" or "Adult", defaults to "Adult"
   }
   ```
 - **Response**: Returns the created member's details (excluding the password).
   ```json
   {
     "id": 1,
+    "first_name": "string",
     "username": "string",
     "email": "string",
+    "last_name": "string",
+    "gender": "string",
+    "age": 0,
+    "role": "string",
     "datetime_created": "2025-06-21T15:53:00Z",
     "datetime_modified": "2025-06-21T15:53:00Z"
   }
@@ -36,7 +46,7 @@ Most endpoints require a valid JWT token obtained via the authentication process
   ```bash
   curl -X POST "https://api.neatly.app/members/" \
   -H "Content-Type: application/json" \
-  -d '{"username": "john_doe", "email": "john@example.com", "password": "securepassword123"}'
+  -d '{"first_name": "John", "username": "john_doe", "email": "john@example.com", "password": "securepassword123", "last_name": "Doe", "gender": "Male", "age": 30, "role": "Adult"}'
   ```
 
 ### 2. Update a Member by ID
@@ -47,17 +57,27 @@ Most endpoints require a valid JWT token obtained via the authentication process
 - **Request Body**:
   ```json
   {
-    "username": "string", // Optional
-    "email": "string",   // Optional
-    "password": "string" // Optional
+    "first_name": "string", // Optional
+    "username": "string",   // Optional
+    "email": "string",      // Optional
+    "password": "string",   // Optional
+    "last_name": "string",  // Optional
+    "gender": "string",     // Optional, must be "Male" or "Female"
+    "age": 0,               // Optional, integer
+    "role": "string"        // Optional, must be "Child" or "Adult"
   }
   ```
 - **Response**: Updated member details.
   ```json
   {
     "id": 1,
-    "username": "new_username",
-    "email": "new_email@example.com",
+    "first_name": "string",
+    "username": "string",
+    "email": "string",
+    "last_name": "string",
+    "gender": "string",
+    "age": 0,
+    "role": "string",
     "datetime_created": "2025-06-21T15:53:00Z",
     "datetime_modified": "2025-06-21T16:00:00Z"
   }
@@ -72,7 +92,7 @@ Most endpoints require a valid JWT token obtained via the authentication process
   curl -X PUT "https://api.neatly.app/members/1" \
   -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
-  -d '{"username": "new_john_doe"}'
+  -d '{"username": "new_john_doe", "first_name": "John", "email": "new_email@example.com", "last_name": "Doe", "gender": "Male", "age": 31, "role": "Adult"}'
   ```
 
 ### 3. Update Current Member
@@ -81,9 +101,14 @@ Most endpoints require a valid JWT token obtained via the authentication process
 - **Request Body**:
   ```json
   {
-    "username": "string", // Optional
-    "email": "string",   // Optional
-    "password": "string" // Optional
+    "first_name": "string", // Optional
+    "username": "string",   // Optional
+    "email": "string",      // Optional
+    "password": "string",   // Optional
+    "last_name": "string",  // Optional
+    "gender": "string",     // Optional, must be "Male" or "Female"
+    "age": 0,               // Optional, integer
+    "role": "string"        // Optional, must be "Child" or "Adult"
   }
   ```
 - **Response**: Updated member details (same as above).
@@ -96,12 +121,13 @@ Most endpoints require a valid JWT token obtained via the authentication process
   curl -X PUT "https://api.neatly.app/members/me" \
   -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
-  -d '{"email": "new_email@example.com"}'
+  -d '{"email": "new_email@example.com", "first_name": "John", "last_name": "Doe", "gender": "Male", "age": 31, "role": "Adult"}'
   ```
 
 ### 4. Delete Current Member
 - **Endpoint**: `DELETE /members/me`
 - **Description**: Permanently delete the authenticated user's account.
+- **Request Body**: None
 - **Response**: No content.
 - **Status Codes**:
   - `204 No Content`: Account deleted successfully.
@@ -115,12 +141,18 @@ Most endpoints require a valid JWT token obtained via the authentication process
 ### 5. Get Current Member
 - **Endpoint**: `GET /members/me`
 - **Description**: Retrieve the authenticated user's details.
+- **Request Body**: None
 - **Response**: Member details.
   ```json
   {
     "id": 1,
-    "username": "john_doe",
-    "email": "john@example.com",
+    "first_name": "string",
+    "username": "string",
+    "email": "string",
+    "last_name": "string",
+    "gender": "string",
+    "age": 0,
+    "role "string",
     "datetime_created": "2025-06-21T15:53:00Z",
     "datetime_modified": "2025-06-21T15:53:00Z"
   }
@@ -140,9 +172,9 @@ Most endpoints require a valid JWT token obtained via the authentication process
 - **Request Body** (optional):
   ```json
   {
-    "id": 1,           // Optional
-    "username": "string", // Optional
-    "email": "string"  // Optional
+    "id": 1,               // Optional, integer
+    "username": "string",  // Optional
+    "email": "string"      // Optional
   }
   ```
 - **Response**: List of matching members.
@@ -150,8 +182,13 @@ Most endpoints require a valid JWT token obtained via the authentication process
   [
     {
       "id": 1,
-      "username": "john_doe",
-      "email": "john@example.com",
+      "first_name": "string",
+      "username": "string",
+      "email": "string",
+      "last_name": "string",
+      "gender": "string",
+      "age": 0,
+      "role": "string",
       "datetime_created": "2025-06-21T15:53:00Z",
       "datetime_modified": "2025-06-21T15:53:00Z"
     }
@@ -174,8 +211,8 @@ Most endpoints require a valid JWT token obtained via the authentication process
 - **Request Body**:
   ```json
   {
-    "favoritable_type": "string", // e.g., "task", "project"
-    "favoritable_id": 1
+    "favoritable_type": "string", // Required, e.g., "task", "project"
+    "favoritable_id": 1           // Required, integer
   }
   ```
 - **Response**: Created favorite details.
@@ -204,6 +241,7 @@ Most endpoints require a valid JWT token obtained via the authentication process
 - **Query Parameters**:
   - `favoritable_type` (string, required): Type of the entity (e.g., "task", "project").
   - `favoritable_id` (integer, required): ID of the entity.
+- **Request Body**: None
 - **Response**: No content.
 - **Status Codes**:
   - `204 No Content`: Favorite removed successfully.
