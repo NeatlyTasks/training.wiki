@@ -12,7 +12,7 @@ Most endpoints require a valid JWT token obtained via the authentication process
 - **Endpoint**: `POST /members/`
 - **Description**: Register a new member account with a username, email, and password.
 - **Request Body**:
-  ```json
+  ```jsonc
   {
     "first_name": "string", // Required
     "username": "string",   // Required
@@ -25,7 +25,7 @@ Most endpoints require a valid JWT token obtained via the authentication process
   }
   ```
 - **Response**: Returns the created member's details (excluding the password).
-  ```json
+  ```jsonc
   {
     "id": 1,
     "first_name": "string",
@@ -55,7 +55,7 @@ Most endpoints require a valid JWT token obtained via the authentication process
 - **Request Parameters**:
   - `member_id` (path, integer): The ID of the member to update.
 - **Request Body**:
-  ```json
+  ```jsonc
   {
     "first_name": "string", // Optional
     "username": "string",   // Optional
@@ -68,7 +68,7 @@ Most endpoints require a valid JWT token obtained via the authentication process
   }
   ```
 - **Response**: Updated member details.
-  ```json
+  ```jsonc
   {
     "id": 1,
     "first_name": "string",
@@ -99,7 +99,7 @@ Most endpoints require a valid JWT token obtained via the authentication process
 - **Endpoint**: `PUT /members/me`
 - **Description**: Update the authenticated user's own details without specifying a member ID.
 - **Request Body**:
-  ```json
+  ```jsonc
   {
     "first_name": "string", // Optional
     "username": "string",   // Optional
@@ -143,7 +143,7 @@ Most endpoints require a valid JWT token obtained via the authentication process
 - **Description**: Retrieve the authenticated user's details.
 - **Request Body**: None
 - **Response**: Member details.
-  ```json
+  ```jsonc
   {
     "id": 1,
     "first_name": "string",
@@ -170,7 +170,7 @@ Most endpoints require a valid JWT token obtained via the authentication process
 - **Endpoint**: `POST /members/search/`
 - **Description**: Search for members by ID, username, or email. If no filters are provided, returns all members.
 - **Request Body** (optional):
-  ```json
+  ```jsonc
   {
     "id": 1,               // Optional, integer
     "username": "string",  // Optional
@@ -178,7 +178,7 @@ Most endpoints require a valid JWT token obtained via the authentication process
   }
   ```
 - **Response**: List of matching members.
-  ```json
+  ```jsonc
   [
     {
       "id": 1,
@@ -209,14 +209,14 @@ Most endpoints require a valid JWT token obtained via the authentication process
 - **Endpoint**: `POST /members/favorites/`
 - **Description**: Mark an entity (e.g., task or project) as a favorite for the authenticated user.
 - **Request Body**:
-  ```json
+  ```jsonc
   {
     "favoritable_type": "string", // Required, e.g., "task", "project"
     "favoritable_id": 1           // Required, integer
   }
   ```
 - **Response**: Created favorite details.
-  ```json
+  ```jsonc
   {
     "id": 1,
     "member_id": 1,
