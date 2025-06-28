@@ -4,7 +4,7 @@ This guide provides detailed instructions for using the **Event** endpoints of t
 The base URL for all event-related endpoints is `/events`.
 
 ## Authentication
-All endpoints require a valid JWT token obtained via the authentication process (see [Authentication Guide](Endpoint-Guide-‐-Authentication.md)). Include the token in the `Authorization` header as `Bearer <token>`.
+All endpoints require a valid JWT token obtained via the authentication process (see [Authentication Guide](https://github.com/NeatlyTasks/training/wiki/Endpoint-Guide-%E2%80%90-Authentication)). Include the token in the `Authorization` header as `Bearer <token>`.
 
 ## Endpoints
 
