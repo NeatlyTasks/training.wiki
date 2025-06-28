@@ -1,236 +1,199 @@
-# Members Endpoint Guide
-
-Welcome to the **Members Endpoint Guide** for the Neatly backend API! This guide is designed to help you interact with the Members-related endpoints of our service. Whether you're registering a new member, updating your profile, managing favorites, or uploading a profile picture, this document provides all the details you need to use the API effectively. Let's dive in!
-
 ## Overview
 
-The Members API allows you to manage user accounts and related functionalities in the Neatly application. All endpoints require authentication unless explicitly stated otherwise. Ensure you include a valid `Authorization` header with a Bearer token for protected routes.
-
-**Base URL**: `/members`
-
-## Authentication
-
-Most endpoints require a valid JWT token for authentication. Include it in the `Authorization` header as follows:
-
-```
-Authorization: Bearer <your-token>
-```
+Welcome to the Members Endpoint Guide for the Neatly backend API. This guide is designed to help you interact with the endpoints related to member management, including creating, updating, and deleting member accounts, searching for members, managing favorites, and handling profile pictures. Whether you're building a frontend application or integrating with Neatly, this document provides all the necessary details to use these endpoints effectively. For authentication requirements, refer to the Authentication Guide if needed.
 
 ## Endpoints
 
 ### 1. Create a New Member
 
-- **Endpoint**: `POST /members/`
-- **Description**: Register a new member in the Neatly application.
-- **Status Code**: `201 Created` on success
-- **Request Payload**:
-  - `username` (required): Unique username for the member.
-  - `email` (required): Unique email address for the member.
-  - `password` (required): Password for the account (must meet security requirements).
-  - `first_name` (required): Member's first name.
-  - `last_name` (optional): Member's last name.
-- **Example Request**:
-  ```jsonc
-  {
-      "username": "johndoe",
-      "email": "john.doe@example.com",
-      "password": "SecurePass123!",
-      "first_name": "John",
-      "last_name": "Doe"
-  }
-  ```
-- **Response Payload**:
-  - `id`: Unique identifier for the member.
-  - `username`: Member's username.
-  - `email`: Member's email.
-  - `first_name`: Member's first name.
-  - `last_name`: Member's last name (if provided).
-  - `profile_picture_url`: URL to the member's profile picture (null if not set).
-  - `created_at`: Timestamp when the member was created.
-  - `updated_at`: Timestamp when the member was last updated.
-- **Example Response**:
-  ```jsonc
-  {
-      "id": 1,
-      "username": "johndoe",
-      "email": "john.doe@example.com",
-      "first_name": "John",
-      "last_name": "Doe",
-      "profile_picture_url": null,
-      "created_at": "2023-10-01T12:00:00Z",
-      "updated_at": "2023-10-01T12:00:00Z"
-  }
-  ```
-- **Error Codes**:
-  - `400 Bad Request`: Username or email already exists, or password does not meet security requirements.
+- **URL**: `/members/`
+- **Method**: `POST`
+- **Authentication**: None required
+- **Description**: Register a new member in the Neatly application with basic details like username, email, and password.
 
-### 2. Update Current Member
+**Request Example**:
+```jsonc
+{
+  "username": "john_doe",        // Required: Unique identifier for the member
+  "email": "john@example.com",   // Required: Unique email address for the member
+  "password": "SecurePass123!",  // Required: Must meet password strength criteria
+  "first_name": "John",          // Required: Member's first name
+  "last_name": "Doe"             // Optional: Member's last name
+}
+```
 
-- **Endpoint**: `PUT /members/me`
-- **Description**: Update the authenticated member's information.
-- **Status Code**: `200 OK` on success
-- **Request Payload**:
-  - `username` (optional): New username (must be unique).
-  - `email` (optional): New email (must be unique).
-  - `password` (optional): New password (must meet security requirements).
-  - `first_name` (optional): New first name.
-  - `last_name` (optional): New last name.
-- **Example Request**:
-  ```jsonc
-  {
-      "username": "johnnydoe",
-      "email": "johnny.doe@example.com"
-  }
-  ```
-- **Response Payload**: Same as the `Create a New Member` response.
-- **Error Codes**:
-  - `400 Bad Request`: Username or email already exists, or password does not meet security requirements.
-  - `401 Unauthorized`: Invalid or missing authentication token.
-  - `404 Not Found`: Member not found (unlikely for current user).
+**Possible Responses**:
+- `201 Created`: Member successfully created.
+- `400 Bad Request`: Username or email already exists, or password does not meet strength requirements.
+
+### 2. Update Current Member's Information
+
+- **URL**: `/members/me`
+- **Method**: `PUT`
+- **Authentication**: Member must be logged in
+- **Description**: Update the personal information of the currently logged-in member, such as username, email, or password.
+
+**Request Example**:
+```jsonc
+{
+  "username": "john_doe_new",    // Optional: New unique username
+  "email": "john.new@example.com", // Optional: New unique email address
+  "password": "NewSecurePass123!", // Optional: New password, must meet strength criteria
+  "first_name": "Johnny",        // Optional: Updated first name
+  "last_name": "Doe"             // Optional: Updated last name
+}
+```
+
+**Possible Responses**:
+- `200 OK`: Member information updated successfully.
+- `400 Bad Request`: Username or email already exists, or password does not meet strength requirements.
+- `404 Not Found`: Member not found (unlikely for current user).
 
 ### 3. Update Member by ID
 
-- **Endpoint**: `PUT /members/{member_id}`
-- **Description**: Update a member's information by their ID (only accessible by the member themselves).
-- **Status Code**: `200 OK` on success
-- **Request Payload**: Same as `Update Current Member`.
-- **Response Payload**: Same as `Create a New Member` response.
-- **Error Codes**:
-  - `400 Bad Request`: Username or email already exists, or password does not meet security requirements.
-  - `401 Unauthorized`: Invalid or missing authentication token.
-  - `403 Forbidden`: Not authorized to update this member (ID does not match current user).
-  - `404 Not Found`: Member not found.
+- **URL**: `/members/{member_id}`
+- **Method**: `PUT`
+- **Authentication**: Member must be logged in
+- **Description**: Update the information of a specific member by their ID. Only the member themselves can update their details.
+
+**Request Example**:
+```jsonc
+{
+  "username": "john_doe_new",    // Optional: New unique username
+  "email": "john.new@example.com", // Optional: New unique email address
+  "password": "NewSecurePass123!", // Optional: New password, must meet strength criteria
+  "first_name": "Johnny",        // Optional: Updated first name
+  "last_name": "Doe"             // Optional: Updated last name
+}
+```
+
+**Possible Responses**:
+- `200 OK`: Member information updated successfully.
+- `400 Bad Request`: Username or email already exists, or password does not meet strength requirements.
+- `403 Forbidden`: Not authorized to update this member (ID does not match current user).
+- `404 Not Found`: Member with the specified ID not found.
 
 ### 4. Delete Current Member
 
-- **Endpoint**: `DELETE /members/me`
-- **Description**: Delete the authenticated member's account permanently.
-- **Status Code**: `204 No Content` on success
-- **Request Payload**: None
-- **Response Payload**: None
-- **Error Codes**:
-  - `401 Unauthorized`: Invalid or missing authentication token.
-  - `404 Not Found`: Member not found (unlikely for current user).
+- **URL**: `/members/me`
+- **Method**: `DELETE`
+- **Authentication**: Member must be logged in
+- **Description**: Permanently delete the account of the currently logged-in member.
 
-### 5. Get Current Member
+**Request Example**: No body required.
 
-- **Endpoint**: `GET /members/me`
-- **Description**: Retrieve the authenticated member's information.
-- **Status Code**: `200 OK` on success
-- **Request Payload**: None
-- **Response Payload**: Same as `Create a New Member` response.
-- **Error Codes**:
-  - `401 Unauthorized`: Invalid or missing authentication token.
-  - `404 Not Found`: Member not found (unlikely for current user).
+**Possible Responses**:
+- `204 No Content`: Member successfully deleted.
+- `404 Not Found`: Member not found (unlikely for current user).
+
+### 5. Get Current Member's Information
+
+- **URL**: `/members/me`
+- **Method**: `GET`
+- **Authentication**: Member must be logged in
+- **Description**: Retrieve the details of the currently logged-in member, including profile picture URL if available.
+
+**Request Example**: No body required.
+
+**Possible Responses**:
+- `200 OK`: Member information retrieved successfully.
+- `404 Not Found`: Member not found (unlikely for current user).
 
 ### 6. Search Members
 
-- **Endpoint**: `POST /members/search/`
-- **Description**: Search for members based on filters or retrieve all members if no filters are provided.
-- **Status Code**: `200 OK` on success
-- **Request Payload**:
-  - `id` (optional): Member ID to search for a specific member.
-  - `username` (optional): Username to filter by.
-  - `email` (optional): Email to filter by.
-- **Example Request**:
-  ```jsonc
-  {
-      "username": "johndoe"
-  }
-  ```
-- **Response Payload**: Array of member objects, same structure as `Create a New Member` response.
-- **Example Response**:
-  ```jsonc
-  [
-      {
-          "id": 1,
-          "username": "johndoe",
-          "email": "john.doe@example.com",
-          "first_name": "John",
-          "last_name": "Doe",
-          "profile_picture_url": null,
-          "created_at": "2023-10-01T12:00:00Z",
-          "updated_at": "2023-10-01T12:00:00Z"
-      }
-  ]
-  ```
-- **Error Codes**:
-  - `401 Unauthorized`: Invalid or missing authentication token.
-  - `404 Not Found`: Member not found (when searching by ID).
+- **URL**: `/members/search/`
+- **Method**: `POST`
+- **Authentication**: Member must be logged in
+- **Description**: Search for members based on criteria like ID, username, or email. If no criteria are provided, all members are returned.
 
-### 7. Add Favorite
+**Request Example**:
+```jsonc
+{
+  "id": 1,                       // Optional: Search by specific member ID (returns single result)
+  "username": "john_doe",        // Optional: Search by username
+  "email": "john@example.com"    // Optional: Search by email
+}
+```
 
-- **Endpoint**: `POST /members/favorites/`
+**Possible Responses**:
+- `200 OK`: List of matching members returned (single member if searching by ID).
+- `404 Not Found`: Member not found when searching by specific ID.
+
+### 7. Add a Favorite
+
+- **URL**: `/members/favorites/`
+- **Method**: `POST`
+- **Authentication**: Member must be logged in
 - **Description**: Mark an entity (e.g., task or project) as a favorite for the current member.
-- **Status Code**: `201 Created` on success
-- **Request Payload**:
-  - `favoritable_type` (required): Type of entity (e.g., "task", "project").
-  - `favoritable_id` (required): ID of the entity to favorite.
-- **Example Request**:
-  ```jsonc
-  {
-      "favoritable_type": "task",
-      "favoritable_id": 123
-  }
-  ```
-- **Response Payload**:
-  - `id`: Unique identifier for the favorite.
-  - `member_id`: ID of the member who favorited the entity.
-  - `favoritable_type`: Type of the favorited entity.
-  - `favoritable_id`: ID of the favorited entity.
-  - `created_at`: Timestamp when the favorite was created.
-- **Error Codes**:
-  - `400 Bad Request`: Favorite already exists for this entity.
-  - `401 Unauthorized`: Invalid or missing authentication token.
 
-### 8. Delete Favorite
+**Request Example**:
+```jsonc
+{
+  "favoritable_type": "task",    // Required: Type of entity (e.g., 'task', 'project')
+  "favoritable_id": 123          // Required: ID of the entity to favorite
+}
+```
 
-- **Endpoint**: `DELETE /members/favorites/`
-- **Description**: Remove a favorite entity for the current member.
-- **Status Code**: `204 No Content` on success
-- **Query Parameters**:
-  - `favoritable_type` (required): Type of entity (e.g., "task", "project").
-  - `favoritable_id` (required): ID of the entity to unfavorite.
-- **Request Payload**: None
-- **Response Payload**: None
-- **Error Codes**:
-  - `401 Unauthorized`: Invalid or missing authentication token.
-  - `404 Not Found`: Favorite not found for the specified entity.
+**Possible Responses**:
+- `201 Created`: Favorite successfully added.
+- `400 Bad Request`: Favorite already exists for the specified entity.
+
+### 8. Delete a Favorite
+
+- **URL**: `/members/favorites/`
+- **Method**: `DELETE`
+- **Authentication**: Member must be logged in
+- **Description**: Remove a favorite entity for the current member based on its type and ID.
+
+**Request Example**: No body required. Use query parameters:
+- `favoritable_type`: Type of entity (e.g., 'task', 'project')
+- `favoritable_id`: ID of the entity
+
+**Possible Responses**:
+- `204 No Content`: Favorite successfully deleted.
+- `404 Not Found`: Favorite not found for the specified entity.
 
 ### 9. Upload Profile Picture
 
-- **Endpoint**: `POST /members/me/profile-picture`
-- **Description**: Upload or update the current member's profile picture.
-- **Status Code**: `200 OK` on success
-- **Request Payload**: Form data with a file upload.
-  - `file` (required): Image file to upload (supported formats: JPEG, PNG, etc.).
-- **Response Payload**: Same as `Create a New Member` response, with updated `profile_picture_url`.
-- **Error Codes**:
-  - `400 Bad Request`: Invalid file format or upload error.
-  - `401 Unauthorized`: Invalid or missing authentication token.
+- **URL**: `/members/me/profile-picture`
+- **Method**: `POST`
+- **Authentication**: Member must be logged in
+- **Description**: Upload or update the profile picture for the current member. Expects a file upload.
+
+**Request Example**: Form data with a file field named `file`. No JSON body.
+
+**Possible Responses**:
+- `200 OK`: Profile picture uploaded successfully.
+- `400 Bad Request`: Invalid file or upload error.
 
 ### 10. Delete Profile Picture
 
-- **Endpoint**: `DELETE /members/me/profile-picture`
-- **Description**: Delete the current member's profile picture.
-- **Status Code**: `200 OK` on success
-- **Request Payload**: None
-- **Response Payload**: Same as `Create a New Member` response, with `profile_picture_url` set to `null`.
-- **Error Codes**:
-  - `400 Bad Request`: No profile picture to delete.
-  - `401 Unauthorized`: Invalid or missing authentication token.
+- **URL**: `/members/me/profile-picture`
+- **Method**: `DELETE`
+- **Authentication**: Member must be logged in
+- **Description**: Remove the profile picture of the current member.
 
-## General Error Handling
+**Request Example**: No body required.
 
-All endpoints may return the following generic error codes in addition to endpoint-specific errors:
+**Possible Responses**:
+- `200 OK`: Profile picture deleted successfully.
+- `400 Bad Request`: No profile picture exists to delete.
 
-- `401 Unauthorized`: Missing or invalid authentication token.
-- `500 Internal Server Error`: Unexpected server-side issue. Please contact support if this persists.
+## Error Handling
 
-## Tips for Usage
+When using the Members endpoints, you may encounter the following common HTTP error codes:
+- `400 Bad Request`: Invalid input data, such as duplicate username/email, weak password, or malformed requests.
+- `403 Forbidden`: Attempting to access or modify data without proper authorization (e.g., updating another member's details).
+- `404 Not Found`: The requested resource (e.g., member or favorite) does not exist.
+- `500 Internal Server Error`: Rare server-side issues. Contact support if this persists.
 
-- Always validate input data before sending requests to avoid `400 Bad Request` errors.
-- Ensure your authentication token is valid and included in the `Authorization` header for protected endpoints.
-- When uploading profile pictures, ensure the file size and format are supported to avoid upload errors.
+Always check the response body for detailed error messages to understand the cause of the issue. Ensure your requests adhere to the required formats and authentication rules to minimize errors.
 
-If you have any questions or need further assistance, feel free to reach out to our support team. Happy coding with Neatly! 🚀
+## Tips and Tricks
+
+- **Password Strength**: When creating or updating a password, ensure it meets Neatly's security requirements (e.g., minimum length, no reuse of personal info). The API will reject weak passwords with a detailed error.
+- **Profile Pictures**: Use supported image formats (e.g., JPEG, PNG) for uploads to avoid errors. Keep file sizes reasonable for faster processing.
+- **Searching Members**: Use specific filters like `id` for quick lookups or omit filters to retrieve all members. Combine filters like `username` and `email` for precise results.
+- **Favorites Management**: Keep track of favorited entities in your application to prevent duplicate requests for adding favorites.
+- **Error Debugging**: Log error messages from API responses to help troubleshoot issues during integration. Most errors include actionable details.
+- **Rate Limiting**: Be mindful of request frequency to avoid potential rate limits, especially when searching or updating data in bulk.
