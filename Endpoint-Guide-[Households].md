@@ -15,13 +15,13 @@
 - [Tips and Tricks](#tips-and-tricks)
 
 ## Overview
-The Households endpoint allows users to manage household-related data in the Neatly backend API. This includes creating, updating, and deleting households, as well as managing members and images. Using this endpoint helps organize shared resources efficiently, ensuring that only authorized users can perform actions. For authentication, users must be logged in as described in the authentication guide.
+The Households endpoint allows users to manage household data, including creation, updates, and member interactions. This feature helps organize shared resources and user access, making it easier to collaborate on tasks or share information securely. To use these endpoints, users must be authenticated as described in the authentication guide.
 
 ## Endpoints
-This section details the available endpoints for interacting with households. Each endpoint is designed for specific operations, with requirements for authentication, request methods, and data formats.
+This section details the available endpoints for interacting with households. Each endpoint includes a description, authentication requirements, HTTP method and path, request body examples (where applicable), and possible HTTP responses.
 
 ### 1. Create Household
-- **Description**: This endpoint creates a new household, automatically adding the authenticated user as a member.
+- **Description**: Creates a new household, automatically adding the authenticated user as a member.
 - **Authentication**: Requires the user to be logged in.
 - **HTTP Method and Path**:
   ```http
@@ -29,19 +29,20 @@ This section details the available endpoints for interacting with households. Ea
   ```
 - **Request Body Example**:
   ```jsonc
-  {  // Example of the request body
-    "name": "Family Home"  // Required: A string with at least 1 character
+  {
+    "name": "Family Home"  // Required: A unique string with at least 1 character
   }
   ```
 - **HTTP Responses**:
-  | Code | Name          | Description                          |
-  |------|---------------|--------------------------------------|
-  | 201  | Created       | Household successfully created.      |
-  | 400  | Bad Request   | Household name already exists.       |
-  | 401  | Unauthorized  | User is not authenticated.           |
+  | Code | Name              | Description                          |
+  |------|-------------------|--------------------------------------|
+  | 201  | Created           | Household created successfully       |
+  | 400  | Bad Request       | Household name already exists        |
+  | 401  | Unauthorized      | Authentication failed                |
+  | 403  | Forbidden         | User not authorized                  |
 
 ### 2. Update Household
-- **Description**: This endpoint updates an existing household's details, such as its name or active status.
+- **Description**: Updates an existing household's details, such as name or active status.
 - **Authentication**: Requires the user to be logged in and have a household selected.
 - **HTTP Method and Path**:
   ```http
@@ -49,74 +50,78 @@ This section details the available endpoints for interacting with households. Ea
   ```
 - **Request Body Example**:
   ```jsonc
-  {  // Example of the request body
-    "name":   "Updated Home",  // Optional: A string with at least 1 character
-    "active": true             // Optional: A boolean value
+  {
+    "name":   "Updated Home"  // Optional: A unique string with at least 1 character
+    "active": true            // Optional: A boolean value indicating active status
   }
   ```
 - **HTTP Responses**:
-  | Code | Name          | Description                          |
-  |------|---------------|--------------------------------------|
-  | 200  | OK            | Household successfully updated.      |
-  | 400  | Bad Request   | New household name already exists.   |
-  | 403  | Forbidden     | User is not authorized.              |
-  | 404  | Not Found     | Household not found.                 |
+  | Code | Name              | Description                          |
+  |------|-------------------|--------------------------------------|
+  | 200  | OK                | Household updated successfully       |
+  | 400  | Bad Request       | New name already exists              |
+  | 401  | Unauthorized      | Authentication failed                |
+  | 403  | Forbidden         | User not authorized                  |
+  | 404  | Not Found         | Household not found                  |
 
 ### 3. Upload Household Image
-- **Description**: This endpoint uploads or updates an image for a household.
+- **Description**: Uploads or updates an image for a household.
 - **Authentication**: Requires the user to be logged in and have a household selected.
 - **HTTP Method and Path**:
   ```http
   POST /households/image/
   ```
 - **Request Body Example**:
-  Note: This endpoint uses multipart/form-data for file uploads. The example below represents the schema structure.
+  Note: This endpoint uses multipart/form-data for file uploads. The schema includes a file field.
   ```jsonc
-  {  // Example of the request body
-    "file": "path/to/image.jpg"  // Required: The image file to upload
+  {
+    "file": "example.jpg"  // Required: The image file to upload
   }
   ```
 - **HTTP Responses**:
-  | Code | Name          | Description                          |
-  |------|---------------|--------------------------------------|
-  | 200  | OK            | Image successfully uploaded.         |
-  | 400  | Bad Request   | Invalid file provided.               |
-  | 403  | Forbidden     | User is not authorized.              |
-  | 404  | Not Found     | Household not found.                 |
+  | Code | Name              | Description                          |
+  |------|-------------------|--------------------------------------|
+  | 200  | OK                | Image uploaded successfully          |
+  | 400  | Bad Request       | Invalid file or request              |
+  | 401  | Unauthorized      | Authentication failed                |
+  | 403  | Forbidden         | User not authorized                  |
+  | 404  | Not Found         | Household not found                  |
 
 ### 4. Delete Household Image
-- **Description**: This endpoint deletes the image associated with a household.
+- **Description**: Deletes the image associated with a household.
 - **Authentication**: Requires the user to be logged in and have a household selected.
 - **HTTP Method and Path**:
   ```http
   DELETE /households/image/
   ```
-- **Request Body Example**: No request body is needed, as this endpoint operates on the authenticated user's selected household.
+- **Request Body Example**: No request body is needed, as this endpoint operates on the selected household.
 - **HTTP Responses**:
-  | Code | Name          | Description                          |
-  |------|---------------|--------------------------------------|
-  | 200  | OK            | Image successfully deleted.          |
-  | 400  | Bad Request   | No image exists for the household.   |
-  | 403  | Forbidden     | User is not authorized.              |
-  | 404  | Not Found     | Household not found.                 |
+  | Code | Name              | Description                          |
+  |------|-------------------|--------------------------------------|
+  | 200  | OK                | Image deleted successfully           |
+  | 400  | Bad Request       | No image exists for the household    |
+  | 401  | Unauthorized      | Authentication failed                |
+  | 403  | Forbidden         | User not authorized                  |
+  | 404  | Not Found         | Household not found                  |
 
 ### 5. Delete Household
-- **Description**: This endpoint deletes an existing household.
+- **Description**: Deletes a specified household.
 - **Authentication**: Requires the user to be logged in.
 - **HTTP Method and Path**:
   ```http
   DELETE /households/{household_id}
   ```
-- **Request Body Example**: No request body is needed, as the household ID is provided in the path.
+- **Request Body Example**: No request body is needed, as the household ID is in the path.
 - **HTTP Responses**:
-  | Code | Name          | Description                          |
-  |------|---------------|--------------------------------------|
-  | 204  | No Content    | Household successfully deleted.      |
-  | 403  | Forbidden     | User is not authorized.              |
-  | 404  | Not Found     | Household not found.                 |
+  | Code | Name              | Description                          |
+  |------|-------------------|--------------------------------------|
+  | 204  | No Content        | Household deleted successfully       |
+  | 401  | Unauthorized      | Authentication failed                |
+  | 403  | Forbidden         | User not authorized                  |
+  | 404  | Not Found         | Household not found                  |
 
 ### 6. Search Households
-- **Description**: This endpoint searches for households that the user is a member of, using optional filters.
+- **Description**: Searches for households that the user is a member of based on filters.
 - **Authentication**: Requires the user to be logged in.
 - **HTTP Method and Path**:
   ```http
@@ -124,36 +129,37 @@ This section details the available endpoints for interacting with households. Ea
   ```
 - **Request Body Example**:
   ```jsonc
-  {  // Example of the request body
-    "id":     123,               // Optional: A positive integer
-    "name":   "Home Search",     // Optional: A string with at least 1 character
-    "active": true               // Optional: A boolean value
+  {
+    "id":     123          // Optional: A positive integer for household ID
+    "name":   "Home"       // Optional: A string with at least 1 character
+    "active": true         // Optional: A boolean value for active status
   }
   ```
 - **HTTP Responses**:
-  | Code | Name          | Description                          |
-  |------|---------------|--------------------------------------|
-  | 200  | OK            | List of matching households.         |
-  | 404  | Not Found     | No households match the search.      |
-  | 401  | Unauthorized  | User is not authenticated.           |
+  | Code | Name              | Description                          |
+  |------|-------------------|--------------------------------------|
+  | 200  | OK                | Households found successfully        |
+  | 401  | Unauthorized      | Authentication failed                |
+  | 404  | Not Found         | No households match the search       |
 
 ### 7. Join Household
-- **Description**: This endpoint allows a user to join a specified household.
+- **Description**: Allows a user to join a specified household.
 - **Authentication**: Requires the user to be logged in.
 - **HTTP Method and Path**:
   ```http
   POST /households/join/{household_id}
   ```
-- **Request Body Example**: No request body is needed, as the household ID is provided in the path.
+- **Request Body Example**: No request body is needed, as the household ID is in the path.
 - **HTTP Responses**:
-  | Code | Name          | Description                          |
-  |------|---------------|--------------------------------------|
-  | 201  | Created       | User successfully joined.            |
-  | 400  | Bad Request   | User is already in the household.    |
-  | 404  | Not Found     | Household not found.                 |
+  | Code | Name              | Description                          |
+  |------|-------------------|--------------------------------------|
+  | 201  | Created           | User joined successfully             |
+  | 400  | Bad Request       | User already in household            |
+  | 401  | Unauthorized      | Authentication failed                |
+  | 404  | Not Found         | Household not found                  |
 
 ### 8. Add Member to Household
-- **Description**: This endpoint adds a member to a household.
+- **Description**: Adds a member to a household, either the current user or another specified member.
 - **Authentication**: Requires the user to be logged in and have a household selected.
 - **HTTP Method and Path**:
   ```http
@@ -161,54 +167,58 @@ This section details the available endpoints for interacting with households. Ea
   ```
 - **Request Body Example**:
   ```jsonc
-  {  // Example of the request body
-    "member_id": 456  // Optional: A positive integer; if omitted, uses the current user
+  {
+    "member_id": 456  // Optional: A positive integer for the member ID; if omitted, uses current user
   }
   ```
 - **HTTP Responses**:
-  | Code | Name          | Description                          |
-  |------|---------------|--------------------------------------|
-  | 201  | Created       | Member successfully added.           |
-  | 400  | Bad Request   | Member is already in the household.  |
-  | 404  | Not Found     | Member or household not found.       |
+  | Code | Name              | Description                          |
+  |------|-------------------|--------------------------------------|
+  | 201  | Created           | Member added successfully            |
+  | 400  | Bad Request       | Member already in household          |
+  | 401  | Unauthorized      | Authentication failed                |
+  | 403  | Forbidden         | User not authorized                  |
+  | 404  | Not Found         | Household or member not found        |
 
 ### 9. Leave Household
-- **Description**: This endpoint allows a user to remove themselves from a household.
+- **Description**: Allows a user to remove themselves from a household.
 - **Authentication**: Requires the user to be logged in and have a household selected.
 - **HTTP Method and Path**:
   ```http
   DELETE /households/members/me
   ```
-- **Request Body Example**: No request body is needed, as it applies to the authenticated user.
+- **Request Body Example**: No request body is needed.
 - **HTTP Responses**:
-  | Code | Name          | Description                          |
-  |------|---------------|--------------------------------------|
-  | 204  | No Content    | User successfully left.              |
-  | 403  | Forbidden     | User is not authorized.              |
-  | 404  | Not Found     | Household not found.                 |
+  | Code | Name              | Description                          |
+  |------|-------------------|--------------------------------------|
+  | 204  | No Content        | User left successfully               |
+  | 401  | Unauthorized      | Authentication failed                |
+  | 403  | Forbidden         | User not authorized                  |
+  | 404  | Not Found         | Household not found                  |
 
 ### 10. Remove Member from Household
-- **Description**: This endpoint removes a specified member from a household.
+- **Description**: Removes a specified member from a household.
 - **Authentication**: Requires the user to be logged in and have a household selected.
 - **HTTP Method and Path**:
   ```http
   DELETE /households/members/{member_id}
   ```
-- **Request Body Example**: No request body is needed, as the member ID is provided in the path.
+- **Request Body Example**: No request body is needed, as the member ID is in the path.
 - **HTTP Responses**:
-  | Code | Name          | Description                          |
-  |------|---------------|--------------------------------------|
-  | 204  | No Content    | Member successfully removed.         |
-  | 400  | Bad Request   | Member is not in the household.      |
-  | 403  | Forbidden     | User is not authorized.              |
-  | 404  | Not Found     | Member or household not found.       |
+  | Code | Name              | Description                          |
+  |------|-------------------|--------------------------------------|
+  | 204  | No Content        | Member removed successfully          |
+  | 400  | Bad Request       | Member not in household              |
+  | 401  | Unauthorized      | Authentication failed                |
+  | 403  | Forbidden         | User not authorized                  |
+  | 404  | Not Found         | Household or member not found        |
 
 ## Error Handling
-Common errors when using the Households endpoints include authentication failures, such as receiving a 401 Unauthorized if not logged in, or a 403 Forbidden if lacking proper access. For 404 Not Found errors, verify that the household or member ID exists and that you are a member of the relevant household. To troubleshoot, check your request details for accuracy, ensure all required fields are provided, and confirm your authentication status. If issues persist, review the response descriptions for specific details and retry with corrected inputs.
+Common errors when using the Households endpoints include authentication failures (e.g., 401 Unauthorized), which occur if the user is not logged in, and authorization issues (e.g., 403 Forbidden), which happen if the user lacks access to the household. For 404 Not Found errors, verify that the household or member ID exists. To troubleshoot, check authentication status first, ensure all required fields in requests are provided, and confirm that the user is a member of the relevant household. If errors persist, review the request details for constraints like unique names or valid IDs.
 
 ## Tips and Tricks
-- Always include required fields in request bodies to avoid 400 Bad Request errors.
-- Use optional filters in search operations to narrow results efficiently.
-- Test endpoints with simple data first to understand responses before complex operations.
-- Ensure that household IDs are correctly referenced in paths to prevent not found errors.
-- Regularly verify your authentication to maintain seamless interactions across endpoints.
+- Always include only the necessary fields in request bodies to avoid validation errors.
+- Use the search endpoint to verify household details before performing actions like updates or deletions.
+- Ensure household names are unique and meet the minimum length requirement to prevent common errors.
+- Test endpoints in a non-production environment to understand response behaviors.
+- If managing multiple households, select the correct one in advance to meet authentication requirements.
