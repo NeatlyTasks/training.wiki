@@ -1,6 +1,7 @@
+## Table of Contents
 - [Overview](#overview)
 - [Endpoints](#endpoints)
-  - [1. Create Member](#1-create-member)
+  - [1. Create a New Member](#1-create-a-new-member)
   - [2. Update Current Member](#2-update-current-member)
   - [3. Update Member by ID](#3-update-member-by-id)
   - [4. Delete Current Member](#4-delete-current-member)
@@ -14,219 +15,207 @@
 - [Tips and Tricks](#tips-and-tricks)
 
 ## Overview
-
-The Members endpoint in the Neatly backend API allows users to manage their personal profiles, including creating accounts, updating details, handling favorites, and managing profile pictures. This functionality supports user personalization and engagement within the application, enabling features like profile customization and quick access to preferred items.
+The Members endpoint provides functionality for managing user accounts and related features in the Neatly backend API. It allows users to create, update, delete, and retrieve member information, as well as handle favorites and profile pictures. This helps in maintaining user data securely and efficiently, enabling personalized experiences within the application.
 
 For authentication details, refer to the [Security Guide](Endpoint-Guide-[Security]).
 
 ## Endpoints
 
-This section details the available endpoints for interacting with member data. Each endpoint requires the user to be logged in to access. Endpoints are listed in a logical order for ease of reference.
-
-### 1. Create Member
-
-- **Description**: This endpoint is used to register a new member account with the required details.
+### 1. Create a New Member
+- **Description**: This endpoint is used to register a new member in the system with the provided details.
 - **Authentication**: Requires the user to be logged in.
 - **HTTP Method and Path**:
   ```http
   POST /members
   ```
-- **Request Body**: A JSON object is required to provide member details. The following example includes all possible attributes based on the schema:
+- **Request Body Example**: The request body must be in JSON format. All required fields must be provided, and optional fields can be included as needed.
   ```jsonc
   {
-    "first_name": "John",       // Required, string with minimum length of 1
-    "username": "john_doe",     // Required, string with minimum length of 1
-    "password": "securepass",   // Required, string
-    "role": "ADULT",            // Optional, string (defaults to "ADULT" if not provided)
-    "last_name": "Doe",         // Optional, string with minimum length of 1
-    "email": "john@example.com",// Optional, valid email string
-    "gender": "MALE",           // Optional, string representing gender
-    "age": 30                   // Optional, positive integer
+    "first_name": "John",         // Required, string, minimum length of 1 character
+    "username": "john_doe",       // Required, string, minimum length of 1 character
+    "password": "SecurePass123",  // Required, string
+    "role": "ADULT",              // Optional, string, defaults to "ADULT" if not provided, must be a valid role
+    "last_name": "Doe",           // Optional, string, minimum length of 1 character if provided
+    "email": "john@example.com",  // Optional, string, must be a valid email format if provided
+    "gender": "MALE",             // Optional, string, must be a valid gender value if provided
+    "age": 30                     // Optional, positive integer
   }
   ```
 - **HTTP Responses**:
   | Code | Name          | Description |
   |------|---------------|-------------|
   | 201  | Created       | Member was successfully created. |
-  | 400  | Bad Request   | Invalid input, such as duplicate username or email. |
+  | 400  | Bad Request   | Invalid input or username/email already exists. |
 
 ### 2. Update Current Member
-
-- **Description**: This endpoint allows the authenticated user to update their own member profile with new information.
+- **Description**: This endpoint allows the authenticated user to update their own member information, such as name, email, or password.
 - **Authentication**: Requires the user to be logged in.
 - **HTTP Method and Path**:
   ```http
   PUT /members/me
   ```
-- **Request Body**: A JSON object is required, but all fields are optional. Only provided fields will be updated. Example with all attributes:
+- **Request Body Example**: The request body is optional but can include any fields to update. Only provided fields are applied.
   ```jsonc
   {
-    "first_name": "John",       // Optional, string with minimum length of 1
-    "last_name": "Doe",         // Optional, string with minimum length of 1
-    "username": "john_doe",     // Optional, string with minimum length of 1
-    "email": "john@example.com",// Optional, valid email string
-    "role": "ADULT",            // Optional, string
-    "password": "newpass",      // Optional, string (new password to set)
-    "gender": "MALE",           // Optional, string representing gender
-    "age": 30,                  // Optional, positive integer
-    "active": true              // Optional, boolean indicating account status
+    "first_name": "John",         // Optional, string, minimum length of 1 character if provided
+    "last_name": "Doe",           // Optional, string, minimum length of 1 character if provided
+    "username": "john_doe_new",   // Optional, string, minimum length of 1 character if provided
+    "email": "new_email@example.com", // Optional, string, must be a valid email format if provided
+    "role": "ADULT",              // Optional, string, must be a valid role if provided
+    "password": "NewSecurePass",  // Optional, string, new password if changing
+    "gender": "MALE",             // Optional, string, must be a valid gender value if provided
+    "age": 31,                    // Optional, positive integer
+    "active": true                // Optional, boolean, indicates if the member is active
   }
   ```
 - **HTTP Responses**:
   | Code | Name          | Description |
   |------|---------------|-------------|
   | 200  | OK            | Member was successfully updated. |
-  | 400  | Bad Request   | Invalid input, such as duplicate username or email. |
-  | 404  | Not Found     | Member does not exist. |
+  | 400  | Bad Request   | Invalid input or username/email already exists. |
+  | 404  | Not Found     | Member not found. |
 
 ### 3. Update Member by ID
-
-- **Description**: This endpoint allows updating a member's profile by specifying their ID. It ensures that only the authenticated user can update their own details.
+- **Description**: This endpoint allows updating a member's information by specifying their ID. It is restricted to the user updating their own account.
 - **Authentication**: Requires the user to be logged in.
 - **HTTP Method and Path**:
   ```http
   PUT /members/{member_id}
   ```
-- **Request Body**: A JSON object is required, but all fields are optional. Only provided fields will be updated. Example with all attributes:
+- **Request Body Example**: Similar to updating the current member, only provided fields are applied.
   ```jsonc
   {
-    "first_name": "John",       // Optional, string with minimum length of 1
-    "last_name": "Doe",         // Optional, string with minimum length of 1
-    "username": "john_doe",     // Optional, string with minimum length of 1
-    "email": "john@example.com",// Optional, valid email string
-    "role": "ADULT",            // Optional, string
-    "password": "newpass",      // Optional, string (new password to set)
-    "gender": "MALE",           // Optional, string representing gender
-    "age": 30,                  // Optional, positive integer
-    "active": true              // Optional, boolean indicating account status
+    "first_name": "John",         // Optional, string, minimum length of 1 character if provided
+    "last_name": "Doe",           // Optional, string, minimum length of 1 character if provided
+    "username": "john_doe_new",   // Optional, string, minimum length of 1 character if provided
+    "email": "new_email@example.com", // Optional, string, must be a valid email format if provided
+    "role": "ADULT",              // Optional, string, must be a valid role if provided
+    "password": "NewSecurePass",  // Optional, string, new password if changing
+    "gender": "MALE",             // Optional, string, must be a valid gender value if provided
+    "age": 31,                    // Optional, positive integer
+    "active": true                // Optional, boolean, indicates if the member is active
   }
   ```
 - **HTTP Responses**:
   | Code | Name          | Description |
   |------|---------------|-------------|
   | 200  | OK            | Member was successfully updated. |
-  | 400  | Bad Request   | Invalid input, such as duplicate username or email. |
+  | 400  | Bad Request   | Invalid input or username/email already exists. |
   | 403  | Forbidden     | User is not authorized to update this member. |
-  | 404  | Not Found     | Member with the specified ID does not exist. |
+  | 404  | Not Found     | Member not found. |
 
 ### 4. Delete Current Member
-
-- **Description**: This endpoint enables the authenticated user to permanently delete their own account.
+- **Description**: This endpoint enables the authenticated user to delete their own account permanently.
 - **Authentication**: Requires the user to be logged in.
 - **HTTP Method and Path**:
   ```http
   DELETE /members/me
   ```
-- **Request Body**: No request body is needed, as the endpoint operates on the authenticated user's account.
+- **Request Body Example**: No request body is needed, as this endpoint operates on the authenticated user's account.
 - **HTTP Responses**:
   | Code | Name          | Description |
   |------|---------------|-------------|
   | 204  | No Content    | Member was successfully deleted. |
-  | 404  | Not Found     | Member does not exist. |
+  | 404  | Not Found     | Member not found. |
 
 ### 5. Get Current Member
-
-- **Description**: This endpoint retrieves the details of the authenticated user's profile.
+- **Description**: This endpoint retrieves the details of the authenticated user.
 - **Authentication**: Requires the user to be logged in.
 - **HTTP Method and Path**:
   ```http
   GET /members/me
   ```
-- **Request Body**: No request body is needed, as the endpoint uses the authenticated user's context.
+- **Request Body Example**: No request body is needed, as this endpoint uses the authenticated user's context.
 - **HTTP Responses**:
   | Code | Name          | Description |
   |------|---------------|-------------|
   | 200  | OK            | Member details were successfully retrieved. |
-  | 404  | Not Found     | Member does not exist. |
+  | 404  | Not Found     | Member not found. |
 
 ### 6. Search Members
-
 - **Description**: This endpoint allows searching for members based on provided filters or returns all members if no filters are specified.
 - **Authentication**: Requires the user to be logged in.
 - **HTTP Method and Path**:
   ```http
-  POST /members/search
+  POST /members/search/
   ```
-- **Request Body**: A JSON object is required for search criteria, but all fields are optional. If no fields are provided, all members are returned. Example with all attributes:
+- **Request Body Example**: The request body is optional. If provided, it contains search filters; otherwise, all members are returned.
   ```jsonc
   {
-    "id": 1,                    // Optional, positive integer for member ID
-    "first_name": "John",       // Optional, string with minimum length of 1
-    "last_name": "Doe",         // Optional, string with minimum length of 1
-    "username": "john_doe",     // Optional, string with minimum length of 1
-    "email": "john@example.com",// Optional, valid email string
-    "role": "ADULT",            // Optional, string
-    "gender": "MALE",           // Optional, string representing gender
-    "age": 30,                  // Optional, positive integer
-    "active": true              // Optional, boolean indicating account status
+    "id": 123,                    // Optional, positive integer, filters by member ID
+    "first_name": "John",         // Optional, string, minimum length of 1 character if provided
+    "last_name": "Doe",           // Optional, string, minimum length of 1 character if provided
+    "username": "john_doe",       // Optional, string, minimum length of 1 character if provided
+    "email": "john@example.com",  // Optional, string, must be a valid email format if provided
+    "role": "ADULT",              // Optional, string, must be a valid role if provided
+    "gender": "MALE",             // Optional, string, must be a valid gender value if provided
+    "age": 30,                    // Optional, positive integer
+    "active": true                // Optional, boolean, filters by active status
   }
   ```
 - **HTTP Responses**:
   | Code | Name          | Description |
   |------|---------------|-------------|
-  | 200  | OK            | Members matching the search criteria were successfully retrieved. |
-  | 404  | Not Found     | No members found for the specified ID (if provided). |
+  | 200  | OK            | List of matching members returned. |
+  | 404  | Not Found     | No members found for the specified ID. |
 
 ### 7. Add Favorite
-
-- **Description**: This endpoint allows the authenticated user to add a favorite item, such as a task or project, associated with their account.
+- **Description**: This endpoint allows the authenticated user to add a favorite for an entity, such as a task or project.
 - **Authentication**: Requires the user to be logged in.
 - **HTTP Method and Path**:
   ```http
-  POST /members/favorites
+  POST /members/favorites/
   ```
-- **Request Body**: A JSON object is required to specify the item to favorite. Example:
+- **Request Body Example**: The request body must specify the type and ID of the entity to favorite.
   ```jsonc
   {
-    "favoritable_type": "task", // Required, string (e.g., "task", "project")
-    "favoritable_id": 123       // Required, integer ID of the item
+    "favoritable_type": "task",   // Required, string, e.g., "task" or "project"
+    "favoritable_id": 456         // Required, integer, ID of the entity to favorite
   }
   ```
 - **HTTP Responses**:
   | Code | Name          | Description |
   |------|---------------|-------------|
   | 201  | Created       | Favorite was successfully added. |
-  | 400  | Bad Request   | Favorite already exists for this item. |
+  | 400  | Bad Request   | Favorite already exists for the entity. |
 
 ### 8. Delete Favorite
-
-- **Description**: This endpoint allows the authenticated user to remove a favorite item by specifying its type and ID.
+- **Description**: This endpoint allows the authenticated user to remove a favorite entity by specifying its type and ID.
 - **Authentication**: Requires the user to be logged in.
 - **HTTP Method and Path**:
   ```http
-  DELETE /members/favorites
+  DELETE /members/favorites/
   ```
-- **Request Body**: No request body is needed. Instead, use query parameters to specify the favorite details. For example, append `?favoritable_type=task&favoritable_id=123` to the URL.
+- **Request Body Example**: No request body is needed, as the endpoint uses query parameters for `favoritable_type` and `favoritable_id`.
 - **HTTP Responses**:
   | Code | Name          | Description |
   |------|---------------|-------------|
   | 204  | No Content    | Favorite was successfully deleted. |
-  | 404  | Not Found     | Favorite does not exist. |
+  | 404  | Not Found     | Favorite not found for the specified entity. |
 
 ### 9. Upload Profile Picture
-
 - **Description**: This endpoint allows the authenticated user to upload or update their profile picture.
 - **Authentication**: Requires the user to be logged in.
 - **HTTP Method and Path**:
   ```http
   POST /members/me/profile-picture
   ```
-- **Request Body**: Expects multipart/form-data, not JSON. Include a field named "file" with the image file to upload.
+- **Request Body Example**: The request body is multipart/form-data, not JSON, and must include a file. Use a field named `file` for the image.
+  - Example: Send a multipart form with a file attachment (e.g., via tools like curl or Postman).
 - **HTTP Responses**:
   | Code | Name          | Description |
   |------|---------------|-------------|
   | 200  | OK            | Profile picture was successfully uploaded or updated. |
-  | 400  | Bad Request   | No file provided or invalid file. |
+  | 400  | Bad Request   | Invalid file or no profile picture to update. |
 
 ### 10. Delete Profile Picture
-
-- **Description**: This endpoint allows the authenticated user to remove their profile picture.
+- **Description**: This endpoint allows the authenticated user to delete their profile picture.
 - **Authentication**: Requires the user to be logged in.
 - **HTTP Method and Path**:
   ```http
   DELETE /members/me/profile-picture
   ```
-- **Request Body**: No request body is needed, as the endpoint operates on the authenticated user's profile.
+- **Request Body Example**: No request body is needed, as this endpoint operates on the authenticated user's profile picture.
 - **HTTP Responses**:
   | Code | Name          | Description |
   |------|---------------|-------------|
@@ -234,14 +223,16 @@ This section details the available endpoints for interacting with member data. E
   | 400  | Bad Request   | No profile picture exists to delete. |
 
 ## Error Handling
-
-When using the Members endpoint, common errors may occur due to authentication issues, invalid input, or resource not found. For authentication-related errors (e.g., 401 Unauthorized), ensure the user is logged in and refer to the [Security Guide](Endpoint-Guide-[Security]) for proper authentication setup. Validation errors (e.g., 400 Bad Request) often result from missing required fields, invalid data types, or duplicates; always validate input data against the schema before sending requests. If a 404 Not Found error occurs, confirm that the member ID or favorite details are correct. For troubleshooting, check API response details for specific error messages and review request parameters.
+Common errors when using the Members endpoints include authentication failures, invalid input, and resource not found issues. For example:
+- **400 Bad Request**: This often occurs due to invalid data formats or duplicates (e.g., existing username or email). Ensure all input fields meet the specified constraints, such as minimum length or valid email format, and check for uniqueness.
+- **401 Unauthorized**: Typically handled by the authentication system; verify that you are logged in and using a valid session.
+- **403 Forbidden**: This means you lack permission, such as attempting to update another user's data. Confirm that you are only accessing your own resources.
+- **404 Not Found**: The requested resource does not exist. Double-check IDs or search criteria for accuracy.
+To troubleshoot, review API responses for detail messages, validate your requests against the provided schemas, and ensure proper authentication as described in the Security Guide.
 
 ## Tips and Tricks
-
-- Use the correct HTTP methods (e.g., POST for creating, PUT for updating) to avoid method not allowed errors.
-- For optional fields in request bodies, only include those that need to be set or updated to keep requests concise.
-- When searching members, start with minimal filters to retrieve broader results, then refine as needed.
-- Handle file uploads for profile pictures using multipart/form-data to ensure compatibility.
-- Always test endpoints in a development environment first to understand response behaviors and avoid unintended changes in production.
-- Monitor response codes closely; successful operations often return 200, 201, or 204, while errors provide codes like 400 or 404 for quick debugging.
+- When creating or updating members, provide only the necessary fields to minimize errors and improve efficiency.
+- Use the search endpoint with specific filters to retrieve targeted results, or omit filters to get all members when needed.
+- For profile picture uploads, ensure the file is an image format (e.g., JPEG, PNG) and handle file size limits if applicable.
+- Always handle password updates securely by using strong, unique passwords.
+- Test endpoints with tools like curl or API clients to verify responses and debug issues early.
