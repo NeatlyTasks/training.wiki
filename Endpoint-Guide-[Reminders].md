@@ -11,7 +11,7 @@
 
 The Reminders endpoint allows users to manage reminders within the Neatly backend API. Reminders are used to set up notifications for events, tasks, or other important dates associated with household members. This feature helps users stay organized by ensuring key activities are not overlooked, improving coordination in shared environments like families or teams.
 
-Before using these endpoints, ensure you are authenticated as per the [Authentication Guide](authentication-guide). All endpoints require authentication to access reminder data.
+Before using these endpoints, ensure you are authenticated as per the [Authentication Guide](Endpoint-Guide-%5BSecurity%5D). All endpoints require authentication to access reminder data.
 
 ## Endpoints
 
