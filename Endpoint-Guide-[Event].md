@@ -1,8 +1,9 @@
 ## Table of Contents
+
 - [Overview](#overview)
 - [Endpoints](#endpoints)
   - [1. Create Event](#1-create-event)
-  - [2. Update Event](#2-update-event)
+  - [2. Edit Event](#2-edit-event)
   - [3. Delete Event](#3-delete-event)
   - [4. Search Events](#4-search-events)
   - [5. Add Attendee to Event](#5-add-attendee-to-event)
@@ -11,172 +12,190 @@
 - [Tips and Tricks](#tips-and-tricks)
 
 ## Overview
-The Events endpoint enables users to manage events within their household, facilitating scheduling, sharing, and tracking of activities. This helps in coordinating family or group events efficiently, ensuring all members stay informed and organized.
+
+The Events endpoint enables users to manage events within their household, facilitating schedule organization, activity tracking, and coordination among members. This includes creating, updating, searching, and modifying event details and attendees, which helps streamline daily planning and improve collaboration.
 
 For details on authentication, refer to the [Security Guide](Endpoint-Guide-[Security]).
 
 ## Endpoints
-This section details the available endpoints for interacting with events. Each endpoint requires authentication to ensure data privacy and relevance.
 
 ### 1. Create Event
-- **Description**: This endpoint allows users to create a new event associated with their household. It supports adding attendees and tags for better organization.
+
+- **Description**: This endpoint allows users to create a new event associated with their household. It supports adding details such as title, time, recurrence, and optional attributes like attendees and tags.
 - **Authentication**: Requires the user to be logged in and have a household selected.
 - **HTTP Method and Path**:
   ```http
   POST /events
   ```
-- **Request Body Example**: The request body must include required fields and can optionally include others. Below is an example in JSON format with comments indicating requirements and constraints.
+- **Request Body Example**: The request body must include all required fields. Below is an example in JSON format with all possible attributes, including example values and comments on whether they are required or optional, along with any constraints. Dates should be in ISO 8601 format.
+
   ```jsonc
   {
-    "title":              "Example Event",          // Required, string with minimum length of 1
-    "start_time":         "2023-10-01T10:00:00",    // Required, datetime in ISO 8601 format
-    "recurrence_unit":    "NONE",                   // Optional, default is "NONE"; possible values: "NONE", "DAILY", "WEEKLY", "MONTHLY", "YEARLY"
-    "visibility":         "PUBLIC",                 // Optional, default is "PUBLIC"; possible values: "PUBLIC", "PRIVATE"
-    "description":        "Event description",      // Optional, string with minimum length of 1
-    "project_id":         123,                      // Optional, positive integer representing a project ID
-    "recurrence_interval": 1,                       // Optional, positive integer
-    "attendees":          [1, 2, 3],                // Optional, list of positive integers representing member IDs
-    "tags":               [4, 5],                   // Optional, list of positive integers representing tag IDs
-    "end_time":           "2023-10-01T12:00:00",    // Optional, datetime in ISO 8601 format
-    "location":           "Conference Room"         // Optional, string
+    "title":               "Family Gathering",      // Required: String with minimum length of 1
+    "start_time":          "2023-12-25T18:00:00Z",   // Required: ISO 8601 datetime string
+    "recurrence_unit":     "NONE",                   // Optional: Enum value (e.g., "NONE", "DAILY", "WEEKLY"), default is "NONE"
+    "visibility":          "PUBLIC",                 // Optional: Enum value (e.g., "PUBLIC", "PRIVATE"), default is "PUBLIC"
+    "description":         "Annual family meetup",   // Optional: String
+    "project_id":          123,                      // Optional: Positive integer representing project ID
+    "recurrence_interval": 1,                        // Optional: Positive integer for recurrence interval
+    "attendees":           [1, 2, 3],                // Optional: List of member IDs (positive integers)
+    "tags":                [101, 102],               // Optional: List of tag IDs (positive integers)
+    "end_time":            "2023-12-25T20:00:00Z",   // Optional: ISO 8601 datetime string for end time
+    "location":            "Home"                    // Optional: String for event location
   }
   ```
-- **HTTP Responses**:
-  | Code | Name          | Description |
-  |------|---------------|-------------|
-  | 201  | Created       | Event was successfully created. |
-  | 400  | Bad Request   | Invalid input, such as non-existent attendee or tag IDs. |
 
-### 2. Update Event
-- **Description**: This endpoint allows users to modify an existing event's details. Only the event author can make changes, and updates can be partial.
+- **HTTP Responses**:
+
+  | Code | Name         | Description |
+  |------|--------------|-------------|
+  | 201  | Created      | Event successfully created. |
+  | 400  | Bad Request  | Invalid input data, such as non-existent attendee or tag IDs. |
+
+### 2. Edit Event
+
+- **Description**: This endpoint allows users to update an existing event's details. Only the provided fields are modified, supporting partial updates for attributes like title, time, or attendees.
 - **Authentication**: Requires the user to be logged in and have a household selected.
 - **HTTP Method and Path**:
   ```http
   PUT /events/{event_id}
   ```
-- **Request Body Example**: All fields are optional, allowing for partial updates. The example shows possible fields with comments.
+- **Request Body Example**: All fields are optional to allow partial updates. Below is an example in JSON format with all possible attributes, including example values and comments on whether they are required or optional, along with any constraints.
+
   ```jsonc
   {
-    "title":               "Updated Event Title",   // Optional, string with minimum length of 1
-    "description":         "Updated description",   // Optional, string with minimum length of 1
-    "start_time":          "2023-10-01T11:00:00",   // Optional, datetime in ISO 8601 format
-    "end_time":            "2023-10-01T13:00:00",   // Optional, datetime in ISO 8601 format
-    "project_id":          456,                     // Optional, positive integer representing a project ID
-    "recurrence_interval": 2,                       // Optional, positive integer
-    "attendees":           [1, 2],                  // Optional, list of positive integers representing member IDs
-    "tags":                [4],                     // Optional, list of positive integers representing tag IDs
-    "recurrence_unit":     "WEEKLY",                // Optional, possible values: "NONE", "DAILY", "WEEKLY", "MONTHLY", "YEARLY"
-    "visibility":          "PRIVATE",               // Optional, possible values: "PUBLIC", "PRIVATE"
-    "location":            "New Location"           // Optional, string
+    "title":               "Updated Gathering",     // Optional: String with minimum length of 1
+    "description":         "Revised annual meetup",  // Optional: String
+    "start_time":          "2023-12-26T18:00:00Z",   // Optional: ISO 8601 datetime string
+    "end_time":            "2023-12-26T20:00:00Z",   // Optional: ISO 8601 datetime string for end time
+    "project_id":          124,                      // Optional: Positive integer representing project ID
+    "recurrence_interval": 2,                        // Optional: Positive integer for recurrence interval
+    "attendees":           [1, 4],                   // Optional: List of member IDs (positive integers)
+    "tags":                [101],                    // Optional: List of tag IDs (positive integers)
+    "recurrence_unit":     "WEEKLY",                 // Optional: Enum value (e.g., "NONE", "DAILY", "WEEKLY")
+    "visibility":          "PRIVATE",                // Optional: Enum value (e.g., "PUBLIC", "PRIVATE")
+    "location":            "Park"                    // Optional: String for event location
   }
   ```
+
 - **HTTP Responses**:
-  | Code | Name          | Description |
-  |------|---------------|-------------|
-  | 200  | OK            | Event was successfully updated. |
-  | 400  | Bad Request   | Invalid input, such as non-existent attendee or tag IDs. |
-  | 403  | Forbidden     | User is not authorized to update the event. |
-  | 404  | Not Found     | Event does not exist or is not in the user's household. |
+
+  | Code | Name         | Description |
+  |------|--------------|-------------|
+  | 200  | OK           | Event successfully updated. |
+  | 400  | Bad Request  | Invalid input data, such as non-existent attendee or tag IDs. |
+  | 403  | Forbidden    | User is not authorized to edit the event. |
+  | 404  | Not Found    | Event does not exist or is not in the user's household. |
 
 ### 3. Delete Event
-- **Description**: This endpoint allows users to delete an existing event. Only the event author can perform this action.
+
+- **Description**: This endpoint allows users to delete an existing event from their household.
 - **Authentication**: Requires the user to be logged in and have a household selected.
 - **HTTP Method and Path**:
   ```http
   DELETE /events/{event_id}
   ```
-- **Request Body**: No request body is needed for this endpoint.
+- **Request Body Example**: No request body is needed for this endpoint, as the event ID is provided in the path.
 - **HTTP Responses**:
-  | Code | Name          | Description |
-  |------|---------------|-------------|
-  | 204  | No Content    | Event was successfully deleted. |
-  | 403  | Forbidden     | User is not authorized to delete the event. |
-  | 404  | Not Found     | Event does not exist or is not in the user's household. |
+
+  | Code | Name         | Description |
+  |------|--------------|-------------|
+  | 204  | No Content   | Event successfully deleted. |
+  | 403  | Forbidden    | User is not authorized to delete the event. |
+  | 404  | Not Found    | Event does not exist or is not in the user's household. |
 
 ### 4. Search Events
-- **Description**: This endpoint allows users to search for events within their household based on various criteria. It returns a list of matching events or a single event if an ID is specified.
+
+- **Description**: This endpoint allows users to search for events within their household based on various filters. It returns a list of matching events or a single event if an ID is specified.
 - **Authentication**: Requires the user to be logged in and have a household selected.
 - **HTTP Method and Path**:
   ```http
   POST /events/search/
   ```
-- **Request Body Example**: All fields are optional for flexible filtering. The example includes possible search criteria with comments.
+- **Request Body Example**: All fields are optional to allow flexible filtering. Below is an example in JSON format with all possible attributes, including example values and comments on whether they are required or optional, along with any constraints.
+
   ```jsonc
   {
-    "title":               "Event Title",           // Optional, string with minimum length of 1 for exact match
-    "description":         "Search description",    // Optional, string with minimum length of 1 for exact match
-    "id":                  123,                     // Optional, positive integer for specific event ID
-    "author_id":           456,                     // Optional, positive integer representing author ID
-    "household_id":        789,                     // Optional, positive integer representing household ID (note: search is restricted to user's household)
-    "project_id":          101,                     // Optional, positive integer representing project ID
-    "start_time":          "2023-10-01T10:00:00",   // Optional, datetime in ISO 8601 format for exact match
-    "recurrence_unit":     "WEEKLY",                // Optional, possible values: "NONE", "DAILY", "WEEKLY", "MONTHLY", "YEARLY"
-    "visibility":          "PUBLIC",                // Optional, possible values: "PUBLIC", "PRIVATE"
-    "end_time":            "2023-10-01T12:00:00",   // Optional, datetime in ISO 8601 format for exact match
-    "location":            "Search Location",       // Optional, string for exact match
-    "recurrence_interval": 1,                       // Optional, positive integer
-    "attendees":           [{"id": 1, "name": "John"}], // Optional, list of member objects; use exact match (structure may vary based on API)
-    "tags":                [4, 5]                   // Optional, list of positive integers representing tag IDs
+    "title":               "Gathering",             // Optional: String to filter by title
+    "description":         "Meetup",                // Optional: String to filter by description
+    "id":                  1,                       // Optional: Positive integer to filter by event ID
+    "author_id":           123,                     // Optional: Positive integer to filter by author ID
+    "household_id":        456,                     // Optional: Positive integer to filter by household ID (note: restricted to user's household)
+    "project_id":          124,                     // Optional: Positive integer to filter by project ID
+    "start_time":          "2023-12-25T18:00:00Z",  // Optional: ISO 8601 datetime string to filter by start time
+    "recurrence_unit":     "NONE",                  // Optional: Enum value (e.g., "NONE", "DAILY", "WEEKLY") to filter by recurrence unit
+    "visibility":          "PUBLIC",                // Optional: Enum value (e.g., "PUBLIC", "PRIVATE") to filter by visibility
+    "end_time":            "2023-12-25T20:00:00Z",  // Optional: ISO 8601 datetime string to filter by end time
+    "location":            "Home",                  // Optional: String to filter by location
+    "recurrence_interval": 1,                       // Optional: Positive integer to filter by recurrence interval
+    "attendees":           [{"id": 1, "name": "John"}], // Optional: List of attendee objects (typically includes ID and other details)
+    "tags":                [101, 102]               // Optional: List of tag IDs (positive integers)
   }
   ```
+
 - **HTTP Responses**:
-  | Code | Name          | Description |
-  |------|---------------|-------------|
-  | 200  | OK            | Events matching the search criteria were successfully returned. |
-  | 404  | Not Found     | No events match the search criteria, such as when a specific ID is provided and not found. |
+
+  | Code | Name         | Description |
+  |------|--------------|-------------|
+  | 200  | OK           | Events successfully retrieved. |
+  | 404  | Not Found    | Specified event ID not found. |
 
 ### 5. Add Attendee to Event
-- **Description**: This endpoint allows users to add a member as an attendee to an existing event. Only the event author or the attendee themselves can perform this action.
+
+- **Description**: This endpoint allows users to add a member as an attendee to an existing event.
 - **Authentication**: Requires the user to be logged in and have a household selected.
 - **HTTP Method and Path**:
   ```http
   POST /events/{event_id}/attendees
   ```
-- **Request Body Example**: The request body requires the member ID to add.
+- **Request Body Example**: The request body requires the member ID. Below is an example in JSON format with the attribute, including an example value and comments on whether it is required or optional, along with any constraints.
+
   ```jsonc
   {
-    "member_id": 123                              // Required, positive integer representing the member ID to add
+    "member_id": 123                          // Required: Positive integer representing the member ID
   }
   ```
+
 - **HTTP Responses**:
-  | Code | Name          | Description |
-  |------|---------------|-------------|
-  | 201  | Created       | Attendee was successfully added to the event. |
-  | 400  | Bad Request   | The member is already an attendee or invalid input. |
-  | 403  | Forbidden     | User is not authorized to add attendees to this event. |
-  | 404  | Not Found     | Event or member does not exist. |
+
+  | Code | Name         | Description |
+  |------|--------------|-------------|
+  | 201  | Created      | Attendee successfully added to the event. |
+  | 400  | Bad Request  | Member is already an attendee or invalid input. |
+  | 403  | Forbidden    | User is not authorized to add attendees (must be event author or the member). |
+  | 404  | Not Found    | Event or member does not exist. |
 
 ### 6. Delete Attendee from Event
-- **Description**: This endpoint allows users to remove a member from an event's attendees list. Only the event author or the attendee themselves can perform this action.
+
+- **Description**: This endpoint allows users to remove a member from an event's attendees list.
 - **Authentication**: Requires the user to be logged in and have a household selected.
 - **HTTP Method and Path**:
   ```http
   DELETE /events/{event_id}/attendees/{member_id}
   ```
-- **Request Body**: No request body is needed for this endpoint.
+- **Request Body Example**: No request body is needed for this endpoint, as the event ID and member ID are provided in the path.
 - **HTTP Responses**:
-  | Code | Name          | Description |
-  |------|---------------|-------------|
-  | 204  | No Content    | Attendee was successfully removed from the event. |
-  | 400  | Bad Request   | The member is not an attendee or invalid input. |
-  | 403  | Forbidden     | User is not authorized to remove attendees from this event. |
-  | 404  | Not Found     | Event or member does not exist. |
+
+  | Code | Name         | Description |
+  |------|--------------|-------------|
+  | 204  | No Content   | Attendee successfully removed from the event. |
+  | 400  | Bad Request  | Member is not an attendee or invalid input. |
+  | 403  | Forbidden    | User is not authorized to remove attendees (must be event author or the member). |
+  | 404  | Not Found    | Event or member does not exist. |
 
 ## Error Handling
-Common errors when using the Events endpoint include authentication issues, invalid input, and resource not found scenarios. Here are some typical HTTP error codes and troubleshooting steps:
 
-- **400 Bad Request**: This occurs due to invalid data, such as non-existent IDs for attendees or tags. To troubleshoot, verify that all provided IDs are correct and exist in the system. Check the error detail for specific information on invalid fields.
-  
-- **403 Forbidden**: This indicates a lack of permission, such as attempting to edit or delete an event without being the author. Ensure you are authenticated as the correct user and have the necessary roles. Review the authentication process in the Security Guide.
+Common errors when using the Events endpoint include:
 
-- **404 Not Found**: This happens when the specified event or member does not exist or is not accessible in the user's household. Confirm the IDs are accurate and that the resource belongs to the current household. Double-check path parameters for typos.
-
-Always handle errors gracefully in your application by parsing the response details and providing user-friendly messages.
+- **400 Bad Request**: Occurs when input data is invalid, such as providing non-existent IDs for attendees or tags. To troubleshoot, verify that all IDs are correct and exist within the household context.
+- **403 Forbidden**: Happens when the user lacks permission, such as not being the event author or the relevant member. Ensure the user has the appropriate role and access.
+- **404 Not Found**: Triggered when the specified event or related resource (e.g., member) does not exist. Check that the IDs in the request match existing records.
+- **Other Errors**: General HTTP errors may occur due to authentication issues or server problems. Always refer to the response details for specific error messages and consult the [Security Guide](Endpoint-Guide-[Security]) for authentication troubleshooting.
 
 ## Tips and Tricks
-- Use ISO 8601 format (e.g., "2023-10-01T10:00:00") for all datetime fields to ensure compatibility and avoid parsing errors.
-- Validate IDs and data locally before sending requests to reduce error rates, such as checking that attendee and tag IDs are positive integers.
-- For search operations, start with simple queries and gradually add filters to understand how criteria affect results.
-- When managing attendees, consider using the add and remove endpoints for precision rather than updating the entire event.
-- Cache responses when possible to improve performance, especially for frequent searches within the same household.
-- Test endpoints with minimal required fields first to familiarize yourself with the API behavior.
+
+- Use ISO 8601 format (e.g., "2023-12-25T18:00:00Z") for all date and time fields to ensure compatibility and avoid parsing errors.
+- When searching for events, start with broad filters and refine them to efficiently narrow down results.
+- For endpoints that support optional fields, such as creating or updating events, only include necessary attributes to keep requests concise.
+- Handle all possible error responses in your application code to provide user-friendly messages, improving the overall experience.
+- Validate IDs and data locally before sending requests to reduce the likelihood of 400 or 404 errors.
