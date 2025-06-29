@@ -22,7 +22,7 @@ This section details the available endpoints for interacting with households. Ea
 
 ### 1. Create Household
 **HTTP Method and Path**  
-```
+```csh
 POST /households/
 ```
 
