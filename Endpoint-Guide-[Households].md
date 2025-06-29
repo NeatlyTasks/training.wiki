@@ -13,7 +13,7 @@ This section details the available endpoints for household management. Each endp
 
 ### 1. Create Household
 - **HTTP Method and Path**:
-  ```
+  ```http
   POST /households
   ```
 - **Authentication**: Requires the user to be logged in.
