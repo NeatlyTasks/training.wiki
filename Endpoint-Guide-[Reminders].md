@@ -9,7 +9,9 @@
 
 ## Overview
 
-The Reminders endpoint allows users to manage reminders within their household, such as creating, updating, deleting, and searching for reminders associated with members, events, or tasks. This feature helps users stay organized by setting up notifications for important dates and activities. For authentication details, refer to the [Security Guide](Endpoint-Guide-[Security]).
+The Reminders endpoint allows users to manage reminders associated with their households and members. This functionality helps in organizing tasks, events, and notifications, ensuring important activities are tracked and delivered effectively.
+
+For authentication details, please refer to the [Security Guide](Endpoint-Guide-[Security]).
 
 ## Endpoints
 
@@ -17,123 +19,120 @@ This section details the available endpoints for interacting with reminders. Eac
 
 ### 1. Create a Reminder
 
-- **Description**: Creates a new reminder for a specific member in the user's household. This endpoint supports associating reminders with events, tasks, or tags.
+- **Description**: Creates a new reminder for a specific member within the user's household. This endpoint is useful for setting up notifications for tasks or events.
 - **Authentication**: Requires the user to be logged in and have a household selected.
 - **HTTP Method and Path**:
   ```http
   POST /reminders
   ```
-- **Request Body Example**: The request body must include required fields and can optionally include additional attributes. Below is a JSON example with all possible fields:
+- **Request Body**: The request body must include JSON data with the reminder details. Below is an example with all possible attributes, including comments on whether they are required or optional and any constraints.
   ```jsonc
   {
-    "household_id": 123,          // Required: Positive integer representing the household ID
-    "member_id": 456,             // Required: Positive integer representing the member ID
-    "title": "Buy groceries",     // Required: String with a minimum length of 1
-    "datetime": "2023-12-31T23:59:59Z", // Required: ISO 8601 datetime string
-    "delivery_method": "email",   // Required: String representing the delivery method (e.g., "email", "sms")
-    "event_id": null,             // Optional: Positive integer for associated event ID or null
-    "task_id": null,              // Optional: Positive integer for associated task ID or null
-    "description": "Remember milk and eggs", // Optional: String with a minimum length of 1 or null
-    "tag_ids": [1, 2, 3]          // Optional: List of positive integers for tag IDs or null
+    "household_id":    123,          // Required: Positive integer ID of the household
+    "member_id":       456,          // Required: Positive integer ID of the member
+    "title":           "Buy milk",   // Required: String with at least one character
+    "datetime":        "2023-12-31T23:59:59Z", // Required: ISO 8601 datetime string
+    "delivery_method": "email",      // Required: String indicating delivery method (e.g., "email", "sms")
+    "event_id":        789,          // Optional: Positive integer ID of an associated event
+    "task_id":         null,         // Optional: Positive integer ID of an associated task
+    "description":     "Don't forget", // Optional: String with at least one character
+    "tag_ids":         [1, 2],       // Optional: List of positive integer IDs of tags
   }
   ```
-- **HTTP Responses**:
-  | Code | Name      | Description                          |
-  |------|-----------|--------------------------------------|
-  | 201  | Created   | Reminder successfully created.       |
-  | 400  | Bad Request | Invalid input data or ID mismatch.  |
+- **Responses**:
+  | Code | Name      | Description |
+  |------|-----------|-------------|
+  | 201  | Created   | Reminder was successfully created. |
+  | 400  | Bad Request | Invalid input data, such as mismatched household ID or invalid member ID. |
 
 ### 2. Update a Reminder
 
-- **Description**: Updates an existing reminder in the user's household. Only the provided fields are modified, allowing for partial updates.
+- **Description**: Updates an existing reminder in the user's household. This endpoint supports partial updates, allowing only specific fields to be modified.
 - **Authentication**: Requires the user to be logged in and have a household selected.
 - **HTTP Method and Path**:
   ```http
   PUT /reminders/{reminder_id}
   ```
-- **Request Body Example**: All fields are optional, and only the included fields will be updated. Below is a JSON example with all possible fields:
+- **Request Body**: The request body is optional but can include JSON data with fields to update. All fields are optional. Below is an example with all possible attributes.
   ```jsonc
   {
-    "title": "Updated reminder",  // Optional: String with a minimum length of 1
-    "datetime": "2024-01-01T00:00:00Z", // Optional: ISO 8601 datetime string
-    "delivery_method": "sms",     // Optional: String representing the delivery method (e.g., "email", "sms")
-    "event_id": null,             // Optional: Positive integer for associated event ID or null
-    "task_id": null,              // Optional: Positive integer for associated task ID or null
-    "description": "Updated description", // Optional: String with a minimum length of 1 or null
-    "active": true,               // Optional: Boolean indicating if the reminder is active
-    "member_id": 789,             // Optional: Positive integer representing the member ID
-    "tag_ids": [4, 5]             // Optional: List of positive integers for tag IDs or null
+    "title":           "Updated title",  // Optional: String with at least one character
+    "datetime":        "2024-01-01T00:00:00Z", // Optional: ISO 8601 datetime string
+    "delivery_method": "sms",            // Optional: String indicating delivery method (e.g., "email", "sms")
+    "event_id":        789,              // Optional: Positive integer ID of an associated event
+    "task_id":         null,             // Optional: Positive integer ID of an associated task
+    "description":     "Updated description", // Optional: String with at least one character
+    "active":          true,             // Optional: Boolean indicating if the reminder is active
+    "member_id":       456,              // Optional: Positive integer ID of the member
+    "tag_ids":         [1, 2, 3],        // Optional: List of positive integer IDs of tags
   }
   ```
-- **HTTP Responses**:
-  | Code | Name      | Description                          |
-  |------|-----------|--------------------------------------|
-  | 200  | OK        | Reminder successfully updated.       |
-  | 400  | Bad Request | Invalid input data.                  |
-  | 404  | Not Found | Reminder not found.                  |
+- **Responses**:
+  | Code | Name      | Description |
+  |------|-----------|-------------|
+  | 200  | OK        | Reminder was successfully updated. |
+  | 400  | Bad Request | Invalid input data, such as invalid member ID or tag IDs. |
+  | 404  | Not Found | The specified reminder does not exist in the user's household. |
 
 ### 3. Delete a Reminder
 
-- **Description**: Deletes a specific reminder from the user's household.
+- **Description**: Deletes a specific reminder from the user's household. This endpoint is used to remove reminders that are no longer needed.
 - **Authentication**: Requires the user to be logged in and have a household selected.
 - **HTTP Method and Path**:
   ```http
   DELETE /reminders/{reminder_id}
   ```
-- **Request Body Example**: No request body is needed for this endpoint, as the reminder is identified by the {reminder_id} in the path.
-- **HTTP Responses**:
-  | Code | Name        | Description                          |
-  |------|-------------|--------------------------------------|
-  | 204  | No Content  | Reminder successfully deleted.       |
-  | 404  | Not Found   | Reminder not found.                  |
+- **Request Body**: No request body is needed for this endpoint, as the reminder is identified by the ID in the path.
+- **Responses**:
+  | Code | Name      | Description |
+  |------|-----------|-------------|
+  | 204  | No Content | Reminder was successfully deleted. |
+  | 404  | Not Found | The specified reminder does not exist in the user's household. |
 
 ### 4. Search Reminders
 
-- **Description**: Searches for reminders in the user's household based on provided criteria. If a specific ID is provided, it returns that reminder or an error if not found; otherwise, it returns all matching reminders.
+- **Description**: Searches for reminders in the user's household based on provided criteria. This can return a list of matching reminders or a single reminder if an ID is specified.
 - **Authentication**: Requires the user to be logged in and have a household selected.
 - **HTTP Method and Path**:
   ```http
-  POST /reminders/search
+  POST /reminders/search/
   ```
-- **Request Body Example**: All fields are optional, and the search will filter based on the provided criteria. Below is a JSON example with all possible fields:
+- **Request Body**: The request body can include JSON data with search criteria. All fields are optional. Below is an example with all possible attributes.
   ```jsonc
   {
-    "id": null,               // Optional: Positive integer for a specific reminder ID or null
-    "household_id": null,     // Optional: Positive integer for household ID or null (typically not needed as it's user-specific)
-    "member_id": null,        // Optional: Positive integer for member ID or null
-    "event_id": null,         // Optional: Positive integer for event ID or null
-    "task_id": null,          // Optional: Positive integer for task ID or null
-    "title": "groceries",     // Optional: String with a minimum length of 1 for partial matching or null
-    "datetime": "2023-12-31T23:59:59Z", // Optional: ISO 8601 datetime string or null
-    "active": true            // Optional: Boolean for active status or null
+    "id":           123,          // Optional: Positive integer ID of the reminder
+    "household_id": 456,          // Optional: Positive integer ID of the household (typically not needed as it's user-specific)
+    "member_id":    789,          // Optional: Positive integer ID of the member
+    "event_id":     101,          // Optional: Positive integer ID of an associated event
+    "task_id":      null,         // Optional: Positive integer ID of an associated task
+    "title":        "Groceries",  // Optional: String with at least one character for title matching
+    "datetime":     "2023-12-31T23:59:59Z", // Optional: ISO 8601 datetime string for date matching
+    "active":       true,         // Optional: Boolean to filter active reminders
   }
   ```
-- **HTTP Responses**:
-  | Code | Name      | Description                          |
-  |------|-----------|--------------------------------------|
-  | 200  | OK        | List of matching reminders returned. |
-  | 404  | Not Found | If a specific reminder ID is provided and not found. |
+- **Responses**:
+  | Code | Name      | Description |
+  |------|-----------|-------------|
+  | 200  | OK        | Returns a list of reminders matching the search criteria. |
+  | 400  | Bad Request | Invalid input data in the search criteria. |
+  | 404  | Not Found | No reminders found, such as when searching for a specific ID that does not exist. |
 
 ## Error Handling
 
-When using the Reminders endpoints, common errors may occur due to authentication issues, invalid input, or missing resources. For example:
+When using the Reminders endpoint, common errors may occur due to invalid input or access issues. Here are some typical error codes and troubleshooting steps:
 
-- **400 Bad Request**: This typically indicates invalid data in the request body, such as mismatched IDs or incorrect formats. Check the error detail in the response for specific issues, and ensure all required fields are provided and conform to the specified constraints (e.g., positive integers, valid datetime strings).
+- **400 Bad Request**: This error indicates that the request data is invalid or missing required fields. To troubleshoot, verify that all required fields are provided, IDs are correct and positive integers, and strings meet minimum length requirements. Check the response detail for specific error messages.
   
-- **404 Not Found**: This error occurs when the requested reminder does not exist in the user's household. Verify the reminder ID and ensure it belongs to the correct household.
+- **404 Not Found**: This occurs when attempting to access, update, or delete a reminder that does not exist in the user's household. Ensure the reminder ID is correct and that it belongs to the currently selected household. If using search, confirm the criteria match existing reminders.
 
-- **401 Unauthorized**: This may arise if the user is not authenticated. Refer to the [Security Guide](Endpoint-Guide-[Security]) to confirm authentication setup and ensure the user is logged in with a household selected.
-
-To troubleshoot, review the response details for error messages, validate input data against the schema, and test with minimal required fields before adding optional ones.
+In general, always review the response details for clues, and ensure authentication is properly set up by referring to the security guide.
 
 ## Tips and Tricks
 
-- **Use Search Efficiently**: Leverage the search endpoint to filter reminders by criteria like member ID or title. Start with simple queries and gradually add filters to refine results.
+To make the most of the Reminders endpoint, consider the following best practices:
 
-- **Handle Datetime Formats**: Always use ISO 8601 format (e.g., "2023-12-31T23:59:59Z") for datetime fields to avoid parsing errors. Include the timezone offset for accuracy.
-
-- **Optional Fields**: When creating or updating reminders, only include optional fields if they are relevant. This keeps requests concise and reduces the chance of errors.
-
-- **ID Management**: Ensure that household, member, event, task, and tag IDs are valid and correctly associated with the user's household before making requests.
-
-- **Best Practices**: For bulk operations, consider using the search endpoint first to retrieve and verify existing reminders, then update or delete as needed. Always handle potential errors gracefully in your application code.
+- Use the ISO 8601 format (e.g., "2023-12-31T23:59:59Z") for all datetime fields to ensure consistent parsing and avoid errors.
+- When updating reminders, only include the fields you want to change in the request body to minimize data transfer and reduce the risk of accidental modifications.
+- Leverage the search endpoint effectively by combining multiple criteria (e.g., member ID and date) to retrieve specific subsets of reminders, which can help in building efficient applications or scripts.
+- Regularly validate household and member IDs before making requests to prevent common 400 or 404 errors.
+- For bulk operations, consider using the search endpoint first to identify relevant reminders, then perform updates or deletes as needed.
