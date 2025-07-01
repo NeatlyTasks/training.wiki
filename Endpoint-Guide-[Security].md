@@ -2,118 +2,89 @@
 
 - [Overview](#overview)
 - [Endpoints](#endpoints)
-  - [1. Login Endpoint](#1-login-endpoint)
-  - [2. Select Household Endpoint](#2-select-household-endpoint)
-  - [3. Refresh Token Endpoint](#3-refresh-token-endpoint)
-  - [4. Logout Endpoint](#4-logout-endpoint)
+  - [1. Login](#1-login)
+  - [2. Select Household](#2-select-household)
+  - [3. Refresh Token](#3-refresh-token)
+  - [4. Logout](#4-logout)
 - [Error Handling](#error-handling)
 - [Tips and Tricks](#tips-and-tricks)
 
 ## Overview
 
-The Security endpoints for the Neatly backend API handle user authentication and session management. This includes logging in, selecting a household, refreshing access tokens, and logging out. These endpoints provide a secure way to manage user sessions using HTTP-only cookies, helping to protect user data and ensure proper access control.
+The Security endpoints for the Neatly backend API manage user authentication and session-related operations. This includes logging in, refreshing tokens, selecting a household, and logging out. These endpoints provide a secure way to handle user sessions, ensuring that access is controlled and sessions can be managed effectively.
 
 ## Endpoints
 
-### 1. Login Endpoint
+### 1. Login
 
-Description: Authenticate a user with their credentials and receive access and refresh tokens stored in HTTP-only cookies.
+- **Description**: Authenticates a user with their credentials and issues tokens for session management.
+- **Authentication**: No authentication required.
+- **HTTP Method and Path**:
+  ```http
+  POST /security/token
+  ```
+- **Request Body**: The request should be sent as form data (not JSON) with the following fields. This is used because the endpoint expects username and password in a form-encoded format.
+  - username: The user's username.
+  - password: The user's password.
+- **HTTP Responses**:
+  | Code | Name          | Description |
+  |------|---------------|-------------|
+  | 200  | OK            | Successful login with tokens issued. |
+  | 401  | Unauthorized  | Invalid credentials provided. |
 
-Authentication: No authentication required.
+### 2. Select Household
 
-HTTP method and path:
-```http
-POST /security/token
-```
+- **Description**: Allows an authenticated user to select a specific household, updating their session context.
+- **Authentication**: Requires the user to be logged in.
+- **HTTP Method and Path**:
+  ```http
+  POST /security/select-household/{household_id}
+  ```
+- **Request Body**: No request body is needed. The household ID is provided as a path parameter.
+- **HTTP Responses**:
+  | Code | Name          | Description |
+  |------|---------------|-------------|
+  | 200  | OK            | Household selected successfully. |
+  | 401  | Unauthorized  | User is not logged in. |
+  | 403  | Forbidden     | User is not a member of the specified household. |
+  | 404  | Not Found     | The specified household does not exist. |
 
-Request body: The request should be sent with form data, as this endpoint does not accept JSON. The form data must include the following fields:
-- username: The user's username (required).
-- password: The user's password (required).
+### 3. Refresh Token
 
-Example form data submission (not JSON):
-```
-username=myusername&password=mypassword
-```
+- **Description**: Refreshes the access token using a valid refresh token to maintain the user's session.
+- **Authentication**: No authentication required.
+- **HTTP Method and Path**:
+  ```http
+  POST /security/refresh
+  ```
+- **Request Body**: No request body is needed. The refresh token is expected to be provided via cookies.
+- **HTTP Responses**:
+  | Code | Name          | Description |
+  |------|---------------|-------------|
+  | 200  | OK            | Token refreshed successfully. |
+  | 401  | Unauthorized  | Refresh token is missing, invalid, or the user was not found. |
 
-Response table:
+### 4. Logout
 
-| Code | Name          | Description |
-|------|---------------|-------------|
-| 200  | OK            | Login successful; access and refresh tokens are set in cookies. |
-| 401  | Unauthorized  | Invalid credentials provided. |
-
-### 2. Select Household Endpoint
-
-Description: Select a specific household for the authenticated user, which updates the access token to include household context.
-
-Authentication: Requires the user to be logged in.
-
-HTTP method and path:
-```http
-POST /security/select-household/{household_id}
-```
-
-Request body: No request body is needed, as the household ID is provided in the URL path.
-
-Response table:
-
-| Code | Name          | Description |
-|------|---------------|-------------|
-| 200  | OK            | Household selection successful; a new access token is set in cookies. |
-| 401  | Unauthorized  | User is not logged in. |
-| 403  | Forbidden     | User is not a member of the specified household. |
-| 404  | Not Found     | The specified household does not exist. |
-
-### 3. Refresh Token Endpoint
-
-Description: Refresh the access token using a valid refresh token, ensuring continued access without re-authentication.
-
-Authentication: Requires a valid refresh token to be present in the cookies.
-
-HTTP method and path:
-```http
-POST /security/refresh
-```
-
-Request body: No request body is needed, as the refresh token is retrieved from the cookies.
-
-Response table:
-
-| Code | Name          | Description |
-|------|---------------|-------------|
-| 200  | OK            | Token refresh successful; a new access token is set in cookies. |
-| 401  | Unauthorized  | Refresh token is missing, invalid, or the user does not exist. |
-
-### 4. Logout Endpoint
-
-Description: End the user session by clearing the access and refresh tokens from the cookies.
-
-Authentication: No authentication required.
-
-HTTP method and path:
-```http
-POST /security/logout
-```
-
-Request body: No request body is needed.
-
-Response table:
-
-| Code | Name          | Description |
-|------|---------------|-------------|
-| 200  | OK            | Logout successful; tokens are cleared from cookies. |
+- **Description**: Ends the user's session by clearing authentication tokens.
+- **Authentication**: No authentication required.
+- **HTTP Method and Path**:
+  ```http
+  POST /security/logout
+  ```
+- **Request Body**: No request body is needed. The endpoint operates by clearing cookies.
+- **HTTP Responses**:
+  | Code | Name          | Description |
+  |------|---------------|-------------|
+  | 200  | OK            | User logged out successfully. |
 
 ## Error Handling
 
-Common errors when using the Security endpoints include authentication failures, invalid inputs, and resource not found issues. For example:
-- **401 Unauthorized**: This often occurs due to incorrect credentials, missing tokens, or an invalid refresh token. To troubleshoot, verify that the username and password are correct for login, or ensure a valid refresh token is present for token refresh operations.
-- **403 Forbidden**: This indicates a lack of permission, such as attempting to select a household the user is not part of. Check user membership and ensure the correct household ID is used.
-- **404 Not Found**: This happens when a resource, like a household, does not exist. Confirm the ID is valid and exists in the system.
-Always review the response details for specific error messages, and handle retries or re-authentication as needed based on the error code.
+Common errors when using the Security endpoints include authentication failures and invalid inputs. For 401 Unauthorized errors, ensure that credentials are correct and that the user is logged in where required. For 403 Forbidden or 404 Not Found errors, verify that the household ID is valid and that the user has the appropriate permissions. Always check the response details for specific error messages, and handle token expiration by using the refresh endpoint promptly. If issues persist, review the request method and parameters to ensure they match the endpoint requirements.
 
 ## Tips and Tricks
 
-- Ensure your client application handles HTTP-only cookies correctly, as tokens are stored and managed through cookies rather than being returned in the response body.
-- Use the refresh token endpoint proactively to obtain new access tokens before they expire, avoiding interruptions in sessions.
-- After logging in, select a household if your application requires household-specific features, as this may be necessary for accessing other API endpoints.
-- Test endpoints in a secure environment and handle errors gracefully to improve user experience, such as prompting for re-login on authentication failures.
+- Use secure connections (HTTPS) when making requests to protect sensitive data like credentials and tokens.
+- Handle cookies properly in your client application, as tokens are set and managed via HTTP-only cookies.
+- Monitor session timeouts and refresh tokens proactively to avoid unexpected authentication errors.
+- Test endpoints in a development environment first to understand response behaviors and error conditions.
