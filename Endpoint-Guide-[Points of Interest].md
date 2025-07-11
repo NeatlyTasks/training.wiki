@@ -1,129 +1,135 @@
 ## Table of Contents
+- [Recent Changes](#recent-changes)
 - [Overview](#overview)
 - [Endpoints](#endpoints)
   - [1. Create Point of Interest](#1-create-point-of-interest)
   - [2. Search Points of Interest](#2-search-points-of-interest)
-  - [3. Edit Point of Interest](#3-edit-point-of-interest)
+  - [3. Update Point of Interest](#3-update-point-of-interest)
   - [4. Delete Point of Interest](#4-delete-point-of-interest)
 - [Error Handling](#error-handling)
 - [Tips and Tricks](#tips-and-tricks)
 
+## Recent Changes
+No recent changes to the `Points_of_interest` API in the last 3 commits.
+
 ## Overview
-The Points of Interest endpoint allows users to manage locations or points relevant to their household, such as favorite places or landmarks. This feature helps in organizing and accessing location-based data efficiently within a shared household context. For authentication details, refer to the [Security Guide](Endpoint-Guide-[Security]).
+The `Points_of_interest` endpoint allows users to manage locations or landmarks associated with their household, such as favorite places or events. This feature helps in organizing and retrieving relevant data efficiently, enhancing user experience in applications involving location-based tracking.
+
+For authentication details, refer to the [Security Guide](Endpoint-Guide-[Security]).
 
 ## Endpoints
-This section details the available endpoints for interacting with points of interest. Each endpoint requires proper authentication to ensure data privacy and security.
 
 ### 1. Create Point of Interest
-- **Description**: This endpoint is used to create a new point of interest associated with the user's household.
+- **Description**: This endpoint is used to add a new point of interest to the user's household, including details like title, location, and visibility settings.
 - **Authentication**: Requires the user to be logged in and have a household selected.
 - **HTTP Method and Path**:
   ```http
   POST /points_of_interest
   ```
-- **Request Body Example**: A JSON object is required. Below is an example with all possible attributes, including comments on requirements and constraints.
+- **Request Body Example**:
   ```jsonc
   {
-    "title":      "Example Title",      // Required: String with at least 1 character
-    "place_id":   "place123",           // Required: String with at least 1 character
-    "address":    "123 Main St",        // Required: String with at least 1 character
-    "latitude":   37.7749,              // Required: Float value representing geographic coordinate
-    "longitude":  -122.4194,            // Required: Float value representing geographic coordinate
-    "visibility": "public"              // Optional: String enum value, e.g., "public" or "private"
+    "title":      "Central Park",         // Required: String with minimum length of 1
+    "place_id":   "place123456",          // Required: String with minimum length of 1
+    "address":    "123 Park Ave, City",   // Required: String with minimum length of 1
+    "latitude":   40.785091,              // Required: Float representing geographic coordinate
+    "longitude":  -73.968285,             // Required: Float representing geographic coordinate
+    "visibility": "public"                // Optional: String enum value, e.g., "public" or "private"
   }
   ```
 - **HTTP Responses**:
-  | Code | Name          | Description |
-  |------|---------------|-------------|
-  | 201  | Created       | The point of interest was created successfully. |
-  | 400  | Bad Request   | Invalid input data provided in the request body. |
-  | 401  | Unauthorized  | Authentication failed; user must be logged in. |
-  | 403  | Forbidden     | User does not have a household selected or lacks permission. |
+  | Code | Name          | Description                          |
+  |------|---------------|--------------------------------------|
+  | 201  | Created       | Point of interest successfully created |
+  | 400  | Bad Request   | Invalid input data provided          |
+  | 401  | Unauthorized  | Authentication failed                 |
+  | 403  | Forbidden     | User not authorized to perform action |
+  | 404  | Not Found     | Resource not found (if applicable)   |
 
 ### 2. Search Points of Interest
-- **Description**: This endpoint allows searching for points of interest within the user's household, with optional filtering criteria. If an ID is provided, it returns a specific point; otherwise, it returns all matching points.
+- **Description**: This endpoint enables searching for points of interest within the user's household based on various filters. If an ID is specified, it returns a single point; otherwise, it returns all matching points.
 - **Authentication**: Requires the user to be logged in and have a household selected.
 - **HTTP Method and Path**:
   ```http
-  POST /points_of_interest/search/
+  POST /points_of_interest/search
   ```
-- **Request Body Example**: A JSON object is required for search criteria. All fields are optional, allowing flexible filtering.
+- **Request Body Example**:
   ```jsonc
   {
-    "id":          123,                 // Optional: Positive integer for specific point ID
-    "title":       "Example Title",     // Optional: String with at least 1 character for title filter
-    "place_id":    "place123",          // Optional: String with at least 1 character for place ID filter
-    "address":     "123 Main St",       // Optional: String with at least 1 character for address filter
-    "author_id":   456,                 // Optional: Positive integer for author ID filter
-    "project_id":  789,                 // Optional: Positive integer for project ID filter
-    "visibility":  "public",            // Optional: String enum value, e.g., "public" or "private" for visibility filter
-    "active":      true                 // Optional: Boolean value for active status filter
+    "id":          123,                   // Optional: Positive integer for specific point ID
+    "title":       "Park",                // Optional: String with minimum length of 1 for title filter
+    "place_id":    "place123456",         // Optional: String with minimum length of 1 for place ID filter
+    "address":     "123 Main St",         // Optional: String with minimum length of 1 for address filter
+    "author_id":   456,                   // Optional: Positive integer for author ID filter
+    "project_id":  789,                   // Optional: Positive integer for project ID filter
+    "visibility":  "public",              // Optional: String enum value, e.g., "public" or "private"
+    "active":      true                   // Optional: Boolean indicating active status
   }
   ```
 - **HTTP Responses**:
-  | Code | Name          | Description |
-  |------|---------------|-------------|
-  | 200  | OK            | Returns the list of matching points of interest. |
-  | 400  | Bad Request   | Invalid search criteria provided. |
-  | 401  | Unauthorized  | Authentication failed; user must be logged in. |
-  | 403  | Forbidden     | User does not have a household selected or lacks permission. |
-  | 404  | Not Found     | Specific point of interest not found when an ID is provided. |
+  | Code | Name          | Description                          |
+  |------|---------------|--------------------------------------|
+  | 200  | OK            | List of matching points of interest returned |
+  | 400  | Bad Request   | Invalid input data provided          |
+  | 401  | Unauthorized  | Authentication failed                 |
+  | 403  | Forbidden     | User not authorized to perform action |
+  | 404  | Not Found     | Specified point of interest not found |
 
-### 3. Edit Point of Interest
-- **Description**: This endpoint updates an existing point of interest. Only the user who created it can make changes, and only the provided fields are updated.
+### 3. Update Point of Interest
+- **Description**: This endpoint allows updating an existing point of interest, such as changing its title, location, or associated tags. Only the author of the point can make changes.
 - **Authentication**: Requires the user to be logged in and have a household selected.
 - **HTTP Method and Path**:
   ```http
   PUT /points_of_interest/{id}
   ```
-- **Request Body Example**: A JSON object is required. All fields are optional, as this is for partial updates.
+- **Request Body Example**:
   ```jsonc
   {
-    "title":       "Updated Title",     // Optional: String with at least 1 character
-    "place_id":    "updated_place123",  // Optional: String with at least 1 character
-    "address":     "Updated Address",   // Optional: String with at least 1 character
-    "author_id":   456,                 // Optional: Positive integer (should match the current author for updates)
-    "project_id":  789,                 // Optional: Positive integer
-    "visibility":  "private",           // Optional: String enum value, e.g., "public" or "private"
-    "active":      false,               // Optional: Boolean value
-    "tags":        [1, 2, 3]            // Optional: List of positive integers representing tag IDs
+    "title":       "Updated Park Name",   // Optional: String with minimum length of 1
+    "place_id":    "updated_place789",    // Optional: String with minimum length of 1
+    "address":     "456 New Ave",         // Optional: String with minimum length of 1
+    "author_id":   456,                   // Optional: Positive integer
+    "project_id":  789,                   // Optional: Positive integer
+    "visibility":  "private",             // Optional: String enum value, e.g., "public" or "private"
+    "active":      false,                 // Optional: Boolean
+    "tags":        [1, 2, 3]              // Optional: List of positive integers representing tag IDs
   }
   ```
 - **HTTP Responses**:
-  | Code | Name          | Description |
-  |------|---------------|-------------|
-  | 200  | OK            | The point of interest was updated successfully. |
-  | 400  | Bad Request   | Invalid input data, e.g., invalid tag IDs. |
-  | 401  | Unauthorized  | Authentication failed; user must be logged in. |
-  | 403  | Forbidden     | Not authorized to edit this point of interest. |
-  | 404  | Not Found     | Point of interest not found. |
+  | Code | Name          | Description                          |
+  |------|---------------|--------------------------------------|
+  | 200  | OK            | Point of interest successfully updated |
+  | 400  | Bad Request   | Invalid input data or invalid tags   |
+  | 401  | Unauthorized  | Authentication failed                 |
+  | 403  | Forbidden     | User not authorized to perform action |
+  | 404  | Not Found     | Point of interest not found          |
 
 ### 4. Delete Point of Interest
-- **Description**: This endpoint deletes an existing point of interest. Only the user who created it can perform the deletion.
+- **Description**: This endpoint is used to remove an existing point of interest. Only the author can delete it, and it may fail if the point is associated with other data.
 - **Authentication**: Requires the user to be logged in and have a household selected.
 - **HTTP Method and Path**:
   ```http
   DELETE /points_of_interest/{id}
   ```
-- **Request Body**: No JSON body is needed, as the endpoint uses the ID in the path for identification.
+- **Request Body**: No request body is needed for this endpoint, as the ID is provided in the path.
 - **HTTP Responses**:
-  | Code | Name          | Description |
-  |------|---------------|-------------|
-  | 204  | No Content    | The point of interest was deleted successfully. |
-  | 400  | Bad Request   | Cannot delete due to associations, e.g., with events. |
-  | 401  | Unauthorized  | Authentication failed; user must be logged in. |
-  | 403  | Forbidden     | Not authorized to delete this point of interest. |
-  | 404  | Not Found     | Point of interest not found. |
+  | Code | Name          | Description                          |
+  |------|---------------|--------------------------------------|
+  | 204  | No Content    | Point of interest successfully deleted |
+  | 400  | Bad Request   | Deletion failed due to associations  |
+  | 401  | Unauthorized  | Authentication failed                 |
+  | 403  | Forbidden     | User not authorized to perform action |
+  | 404  | Not Found     | Point of interest not found          |
 
 ## Error Handling
-- **401 Unauthorized**: This occurs if the user is not logged in. Ensure your session is active and credentials are valid. Check the [Security Guide](Endpoint-Guide-[Security]) for authentication troubleshooting.
-- **403 Forbidden**: This indicates a permission issue, such as no household selected or insufficient rights. Verify that a household is selected in your user session and that you are the author for actions like edit or delete.
-- **404 Not Found**: This happens when the specified ID or resource does not exist. Double-check the ID and ensure it belongs to your household.
-- **400 Bad Request**: This is typically due to invalid input data. Review the request body against the schema requirements and constraints, such as string lengths or valid enum values.
+- **401 Unauthorized**: Occurs if the user is not logged in. Ensure authentication is properly set up and credentials are valid.
+- **403 Forbidden**: Happens when the user lacks permission, such as trying to edit or delete a point not authored by them. Verify user ownership or roles before attempting actions.
+- **404 Not Found**: Returned if the specified point of interest ID does not exist in the household. Double-check the ID and ensure it belongs to the correct household.
+- **400 Bad Request**: Indicates invalid input, such as missing required fields in create/update requests or invalid tag IDs. Validate data against schema constraints before sending requests.
+- **General Troubleshooting**: For persistent errors, check the request payload for completeness and correctness. If issues continue, review authentication status or contact support for further assistance.
 
 ## Tips and Tricks
-- Use the search endpoint with specific filters to retrieve targeted results, reducing unnecessary data transfer.
-- When updating a point of interest, only include the fields that need to be changed in the request body to minimize errors and improve performance.
-- Ensure tag IDs are valid and exist in the system before including them in update requests to avoid 400 errors.
-- For creating or updating points, use precise latitude and longitude values for accurate geographic representation.
-- Regularly search for points to verify data integrity and handle any inconsistencies promptly.
+- Use the search endpoint effectively by providing specific filters to narrow results, reducing unnecessary data transfer.
+- When creating or updating points, ensure geographic coordinates are accurate to avoid location-based errors.
+- For updates, only include fields that need changing to minimize data sent and potential validation issues.
+- Regularly test endpoints with different authentication scenarios to handle permission-related errors proactively.

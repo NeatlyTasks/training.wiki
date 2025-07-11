@@ -1,9 +1,5 @@
-## Overview
-
-The Security endpoints manage user authentication, session handling, and context selection for the Neatly backend API. This includes logging in, refreshing tokens, selecting households or acting members, and logging out. These features ensure secure access to user-specific data, support automatic session management through cookies, and provide fine-grained control over user contexts.
-
 ## Table of Contents
-
+- [Recent Changes](#recent-changes)
 - [Overview](#overview)
 - [Endpoints](#endpoints)
   - [1. Login](#1-login)
@@ -14,113 +10,130 @@ The Security endpoints manage user authentication, session handling, and context
 - [Error Handling](#error-handling)
 - [Tips and Tricks](#tips-and-tricks)
 
+## Recent Changes
+No recent changes to the `Security` API in the last 3 commits.
+
+## Overview
+The Security endpoints manage authentication and session handling for the Neatly backend API. They provide mechanisms for user login, token management, household and member selection, and logout, ensuring secure access to protected resources. This helps maintain user sessions, enforce access controls, and support features like multi-user households.
+
 ## Endpoints
 
 ### 1. Login
-
-- **Description**: Authenticate a user with a username and password to obtain access and refresh tokens, which are stored in HTTP-only cookies.
+- **Description**: Authenticates a user with username and password, issuing access and refresh tokens stored in HTTP-only cookies.
 - **Authentication**: No authentication required.
-- **HTTP method and path**:
+- **HTTP Method and Path**:
   ```http
-  POST /security/token
+  POST /token
   ```
-- **Request body**: The request should be sent with form data instead of JSON. The form data must include the following fields:
-  - username: Required; the user's username (e.g., "user@example.com").
-  - password: Required; the user's password (e.g., "securepassword").
-- **HTTP responses**:
-
+- **Request Body**: The request uses form data instead of JSON. It requires the following fields:
+  - username: The user's username (required).
+  - password: The user's password (required).
+- **HTTP Responses**:
   | Code | Name          | Description |
   |------|---------------|-------------|
-  | 200  | OK           | Successful login; access and refresh tokens are set in cookies. |
-  | 401  | Unauthorized | Invalid username or password. |
+  | 200  | OK           | Successful login with tokens issued. |
+  | 401  | Unauthorized | Invalid credentials provided. |
 
 ### 2. Select Household
-
-- **Description**: Select a specific household for the authenticated user, updating the access token to include the household context for subsequent requests.
+- **Description**: Allows a logged-in user to select a household by ID, updating the access token to include the household information.
 - **Authentication**: Requires the user to be logged in.
-- **HTTP method and path**:
+- **HTTP Method and Path**:
   ```http
-  POST /security/select-household/{household_id}
+  POST /select-household/{household_id}
   ```
-- **Request body**: No request body is needed, as the household ID is provided in the URL path.
-- **HTTP responses**:
-
+- **Request Body**: No request body needed, as the household ID is provided in the path.
+- **HTTP Responses**:
   | Code | Name          | Description |
   |------|---------------|-------------|
-  | 200  | OK           | Household selected successfully; new access token is set in cookie. |
-  | 404  | Not Found    | The specified household does not exist. |
-  | 403  | Forbidden    | The user is not a member of the specified household. |
-  | 401  | Unauthorized | Invalid or missing authentication. |
+  | 200  | OK           | Household selected successfully with updated token. |
+  | 403  | Forbidden    | User is not a member of the specified household. |
+  | 404  | Not Found    | Household with the given ID does not exist. |
 
 ### 3. Select Member
-
-- **Description**: Select an acting member for the authenticated user, which may require providing a PIN for verification, and update the access token accordingly.
+- **Description**: Enables a logged-in user to select an acting member (e.g., for impersonation or switching users within a household), requiring verification steps like PIN if applicable.
 - **Authentication**: Requires the user to be logged in.
-- **HTTP method and path**:
+- **HTTP Method and Path**:
   ```http
-  POST /security/select-member/{member_id}
+  POST /select-member/{member_id}
   ```
-- **Request body**: JSON object with the following attributes (if applicable):
+- **Request Body Example** (JSON):
   ```jsonc
   {
-    "pin": "123456"  // Optional; required if the target member has a PIN set; must be a string matching the member's PIN
+    "pin": "123456"  // Optional. The PIN for the member, required if the member has a PIN set; string with length constraints based on system policy.
   }
   ```
-- **HTTP responses**:
-
+- **HTTP Responses**:
   | Code | Name          | Description |
   |------|---------------|-------------|
-  | 200  | OK           | Acting member selected successfully; new access token is set in cookie. |
-  | 404  | Not Found    | The specified member does not exist. |
-  | 403  | Forbidden    | Not authorized to select this member (e.g., not in the same household). |
-  | 401  | Unauthorized | Invalid token or authentication failure. |
-  | 400  | Bad Request  | PIN required but not provided, or invalid PIN. |
+  | 200  | OK           | Acting member selected successfully with updated token. |
+  | 400  | Bad Request  | PIN is required but not provided. |
+  | 401  | Unauthorized | Invalid token or PIN provided. |
+  | 403  | Forbidden    | Not authorized to select the specified member. |
+  | 404  | Not Found    | Member with the given ID does not exist. |
+
+  **Flowchart for Select Member Process**  
+  This diagram illustrates the key steps involved in selecting a member, including authentication and verification.
+
+  ```mermaid
+  graph LR
+  subgraph Start
+  A[Receive Request] --> B[Decode Token]
+  end
+  B --> C{Token Valid?}
+  C -- No --> D[Return 401 Unauthorized]
+  C -- Yes --> E[Fetch Auth User]
+  E --> F{User Exists?}
+  F -- No --> G[Return 401 Unauthorized]
+  F -- Yes --> H[Fetch Target Member]
+  H --> I{Member Exists?}
+  I -- No --> J[Return 404 Not Found]
+  I -- Yes --> K{Check Authorization}
+  K -- No --> L[Return 403 Forbidden]
+  K -- Yes --> M{Check PIN Required}
+  M -- Yes --> N{Verify PIN}
+  N -- No --> O[Return 401 Unauthorized]
+  N -- Yes --> P[Issue New Token]
+  P --> Q[Return 200 OK]
+  M -- No --> P
+  ```
 
 ### 4. Refresh Token
-
-- **Description**: Use the refresh token to obtain a new access token, extending the session without re-entering credentials.
-- **Authentication**: Requires a valid refresh token to be present in cookies.
-- **HTTP method and path**:
+- **Description**: Refreshes an expired access token using a valid refresh token, issuing a new access token stored in an HTTP-only cookie.
+- **Authentication**: Requires the user to be logged in (via refresh token).
+- **HTTP Method and Path**:
   ```http
-  POST /security/refresh
+  POST /refresh
   ```
-- **Request body**: No request body is needed, as the refresh token is retrieved from cookies.
-- **HTTP responses**:
-
+- **Request Body**: No request body needed, as the refresh token is retrieved from cookies.
+- **HTTP Responses**:
   | Code | Name          | Description |
   |------|---------------|-------------|
-  | 200  | OK           | Token refreshed successfully; new access token is set in cookie. |
-  | 401  | Unauthorized | Refresh token missing, invalid, or user not found. |
+  | 200  | OK           | Token refreshed successfully. |
+  | 401  | Unauthorized | Refresh token is missing or invalid. |
 
 ### 5. Logout
-
-- **Description**: End the user session by clearing the access and refresh tokens from cookies.
-- **Authentication**: Requires the user to be logged in (cookies must be set).
-- **HTTP method and path**:
+- **Description**: Ends the user session by clearing authentication cookies, logging the user out.
+- **Authentication**: No authentication required.
+- **HTTP Method and Path**:
   ```http
-  POST /security/logout
+  POST /logout
   ```
-- **Request body**: No request body is needed.
-- **HTTP responses**:
-
-  | Code | Name          | Description |
-  |------|---------------|-------------|
-  | 200  | OK           | Logged out successfully; cookies are cleared. |
-  | 401  | Unauthorized | Invalid or missing authentication. |
+- **Request Body**: No request body needed, as the endpoint operates on cookies.
+- **HTTP Responses**:
+  | Code | Name    | Description |
+  |------|---------|-------------|
+  | 200  | OK     | Logout successful with cookies cleared. |
 
 ## Error Handling
-
-Common errors when using the Security endpoints include authentication failures, permission issues, and invalid requests. Here are some explanations and troubleshooting steps:
-
-- **401 Unauthorized**: Occurs when authentication credentials or tokens are invalid, missing, or expired. Troubleshooting: Ensure the user is logged in, check for token expiration, and use the refresh token endpoint if available.
-- **403 Forbidden**: Indicates that the user lacks permission for the action, such as accessing a household or member they are not part of. Troubleshooting: Verify the user's membership and ensure the correct IDs are used.
-- **404 Not Found**: Happens when a specified resource, like a household or member, does not exist. Troubleshooting: Confirm the ID is correct and exists in the system.
-- **400 Bad Request**: Results from missing or invalid input, such as a required PIN not provided. Troubleshooting: Review the request body or parameters and ensure all required fields are included and correctly formatted.
+- **401 Unauthorized**: Occurs when invalid credentials, tokens, or PINs are provided. Troubleshoot by verifying user input and ensuring tokens are not expired or tampered with.
+- **403 Forbidden**: Happens when a user lacks permission, such as not being a member of a household. Check user roles and household memberships before making requests.
+- **404 Not Found**: Returned if a household or member ID does not exist. Ensure IDs are correct and exist in the system.
+- **400 Bad Request**: Indicates issues like missing required fields (e.g., PIN). Validate request data before submission.
+- General advice: Always handle errors gracefully in your application, and consider logging error details for debugging without exposing sensitive information.
 
 ## Tips and Tricks
-
-- Handle cookies automatically in your client application, as tokens are managed via HTTP-only cookies and sent with requests.
-- Use the refresh token endpoint proactively when nearing token expiration to avoid interruptions in sessions.
-- After selecting a household or member, subsequent requests will use the updated context; ensure your application accounts for cookie updates.
-- Test authentication flows in a development environment to understand how cookies are set and cleared.
-- For security, avoid storing tokens in local storage; rely on cookie-based management for better protection against common web vulnerabilities.
+- Ensure secure handling of cookies by using HTTPS to prevent token interception.
+- Implement automatic token refresh in your client application to maintain seamless sessions.
+- When switching households or members, verify the new context immediately to avoid inconsistent behavior.
+- Test endpoints with invalid inputs to understand error responses and improve user experience.
+- Use the refresh token endpoint proactively before access tokens expire to minimize disruptions.
