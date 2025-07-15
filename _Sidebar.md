@@ -1,4 +1,4 @@
-# Project Wiki
+# Neatly Wiki
 
 ![Neatly Logo](https://github.com/NeatlyTasks.png)
 
