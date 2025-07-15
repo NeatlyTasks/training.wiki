@@ -1,6 +1,6 @@
 # Project Wiki
 
-![Project Logo](https://github.com/NeatlyTasks.png)
+![Neatly Logo](https://github.com/NeatlyTasks.png)
 
 <details open>
 <summary><strong>Home</strong></summary>
