@@ -22,17 +22,17 @@ Clone the Neatly backend repository from GitHub and navigate into the project di
 
 - **Bash**:
   ```bash
-  git clone <repository-url>
+  git clone --recurse-submodules <repository-url>
   cd backend/
   ```
 - **Csh**:
   ```csh
-  git clone <repository-url>
+  git clone --recurse-submodules <repository-url>
   cd backend/
   ```
 - **Windows (PowerShell)**:
   ```powershell
-  git clone <repository-url>
+  git clone --recurse-submodules <repository-url>
   cd backend/
   ```
 
