@@ -96,19 +96,19 @@ Clone the Neatly frontend repository from GitHub.
 
 **Bash**:
 ```bash
-git clone https://github.com/neatly-app/neatly-frontend.git
+git clone --recurse-submodules <repository-url>
 cd neatly-frontend
 ```
 
 **Csh**:
 ```csh
-git clone https://github.com/neatly-app/neatly-frontend.git
+git clone --recurse-submodules <repository-url>
 cd neatly-frontend
 ```
 
 **Windows**:
 ```cmd
-git clone https://github.com/neatly-app/neatly-frontend.git
+git clone --recurse-submodules <repository-url>
 cd neatly-frontend
 ```
 
