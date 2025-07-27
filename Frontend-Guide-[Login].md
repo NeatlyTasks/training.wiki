@@ -2,65 +2,84 @@
 - [Recent Changes](#recent-changes)
 - [Overview](#overview)
 - [Key Functionalities](#key-functionalities)
+  - [1. Logging In](#1-logging-in)
 - [Error Handling](#error-handling)
 - [Tips and Tricks](#tips-and-tricks)
 
 ## Recent Changes
-The following summarizes user-facing changes to the Login feature from the last 5 commits, based on modifications to related files. Changes are presented in reverse chronological order, focusing on impacts to user experience such as new functionalities, UI updates, bug fixes, or behavioral changes. Timestamps are formatted as MMMM dd, yyyy.
+This section summarizes the key changes to the Login feature based on the last three commits that affected related files. Changes are presented in reverse chronological order, focusing on user experience impacts such as UI updates, new functionalities, bug fixes, or behavioral changes.
+
+- **July 27, 2025**:
+  - **Breaking Change:** The direct navigation link to the Account page has been removed from the app's navigation bar. Users should now access account-related features through alternative methods, such as the profile dropdown or other sections.
+  - Added a new link to the Projects section in the navigation bar for logged-in users, providing easier access to project management features.
+  - Minor updates to the login process, including backend endpoint changes, which may improve reliability but do not alter the user interface.
 
 - **July 12, 2025**:
-  - Added intelligent redirect after successful login, ensuring users are taken to the page they were attempting to access instead of a default page. This improves navigation flow and user convenience.
-  - Updated authentication handling to use a context-based system, resulting in a smoother experience when accessing protected areas of the application.
+  - **Breaking Change:** The post-login redirection behavior has changed. Users are now redirected to the page they were originally trying to access (if applicable) instead of always being sent to a default page. This may require users to adjust their expectations when navigating protected areas.
+  - Improved authentication handling, ensuring a smoother transition after successful login without visible changes to the login form.
 
-- **July 01, 2025**:
-  - Updated API endpoint configuration to support different environments, fixing potential issues where login might fail in certain setups. This ensures more reliable access across devices.
-  - Changed cookie storage to include the username, which may enhance user identification and resolve minor login persistence issues.
-
-- **June 29, 2025**:
-  - Modified authentication cookie name, which could have addressed problems with session persistence. **Breaking Change:** Users might need to log in again if they experienced issues with staying logged in after this update.
-  - Introduced cookie-based authentication, improving security for login sessions and potentially fixing bugs related to token handling.
-  - Changed how authentication tokens are managed, enhancing the reliability of the login process and reducing errors in certain scenarios.
+- **July 1, 2025**:
+  - Updated the way user data is stored after login, which enhances security and personalization but does not change how users interact with the login process.
+  - Minor UI refinements, such as adjustments to form styling, to improve readability and consistency.
 
 ## Overview
-The Login feature provides a secure way for users to access their Neatly account using their credentials. It enables personalized access to features like task management and household organization, ensuring data privacy and a seamless user experience. Benefits include quick authentication and integration with other parts of the application, such as protected routes for account details and household settings. Prerequisites include having a registered account; users without an account can create one via the registration process. This feature interacts with other guides, such as the [Account Feature Guide](Feature-Guide-Account) and [Households Feature Guide](Feature-Guide-Households), which require users to be logged in.
+The Login feature enables users to securely access their Neatly account, granting entry to personalized features and data. By authenticating with valid credentials, users can manage household tasks, projects, and other functionalities efficiently. This feature ensures a protected experience, safeguarding user data and providing a seamless transition to the main application.
+
+Prerequisites include having a registered account, which can be created via the registration process. After logging in, users can interact with related features such as household management and member profiles. For more details, refer to the [Member Feature Guide](Frontend-Guide-Member.md).
 
 ## Key Functionalities
+The Login feature provides essential tools for user authentication. Below are the main functionalities, described with step-by-step instructions for ease of use.
+
 ### 1. Logging In
-Description: The Logging In functionality allows users to authenticate with their credentials and gain access to their personalized account features.
+This functionality allows users to enter their credentials and gain access to the application.
 
-Step-by-step instructions:
-1. Navigate to the login page by selecting the "Login" option from the navigation bar or by directly accessing the /login URL.
-2. Enter your username in the username field.
-3. Enter your password in the password field.
-4. Click the "Login" button to submit the form.
+- **Description**: Users provide their username and password to authenticate and access protected areas of the app. Upon successful login, users are redirected to their intended destination or the default dashboard.
+  
+- **Step-by-Step Instructions**:
+  1. Navigate to the login page, typically accessible via a "Login" link in the navigation bar or from the homepage.
+  2. Locate the username and password input fields on the login form.
+  3. Enter the username in the designated field.
+  4. Enter the password in the password field (input is masked for security).
+  5. Click the "Login" button to submit the form.
+  
+- **Inputs Required**:
+  - Username: A text field for entering the user's registered username.
+  - Password: A password field for entering the user's account password.
+  
+- **Expected Outcomes**: If credentials are valid, the user is automatically redirected to the page they were attempting to access or the dashboard. A loading indicator may appear during the authentication process. If there are issues, an error message is displayed.
 
-Inputs required: A valid username and password are needed for authentication.
-
-Expected outcomes: Upon successful login, you will be redirected to the page you were trying to access or a default dashboard. If authentication fails, an error message will be displayed, and you remain on the login page.
-
-**Flowchart illustrating the login process:**
+The login process can be visualized in the following flowchart, which outlines the key steps involved:
 
 ```mermaid
 graph LR
-    A(Start) --> B[Enter username and password]
-    B --> C[Click Login button]
-    C --> D{Credentials valid?}
-    D -- Yes --> E[Redirect to intended page]
-    D -- No --> F[Display error message]
-    E --> G(End)
-    F --> G(End)
+    A[Start] --> B[Navigate to Login Page]
+    B --> C[Enter Username and Password]
+    C --> D[Click Login Button]
+    D --> E{Validate Credentials}
+    E -->|Success| F[Redirect to Intended Page]
+    F --> G[End]
+    E -->|Failure| H[Display Error Message]
+    H --> G
 ```
 
-## Error Handling
-Common errors that may occur during login include:
+*Caption: This flowchart illustrates the basic login workflow, including credential validation and outcomes.*
 
-- **Invalid username or password**: This happens when the entered credentials do not match the system records. Troubleshooting: Verify your username and password for accuracy. If you have forgotten your password, use any available password recovery options in the application.
+## Error Handling
+Users may encounter various errors when using the Login feature. Below is a list of common issues, along with troubleshooting steps:
+
+- **Invalid Username or Password**: This error occurs when the provided credentials do not match the account records.
+  - **Troubleshooting**: Double-check the username and password for typos. If forgotten, use the "Forgot Password" option if available, or contact support to reset credentials.
   
-- **Missing input fields**: If either the username or password is not provided, the system will prevent submission and display an error. Troubleshooting: Ensure all required fields are completed before attempting to log in.
+- **Missing Required Fields**: An error may appear if either the username or password is not entered.
+  - **Troubleshooting**: Ensure both fields are filled before submitting the form. The input fields are marked as required and may highlight errors upon submission.
   
-- **Network or server issues**: Login may fail due to connectivity problems or server errors. Troubleshooting: Check your internet connection, refresh the page, and try again. If the issue persists, contact support for assistance.
+- **Connection Issues**: Login may fail due to network problems or server unavailability.
+  - **Troubleshooting**: Verify internet connectivity and try refreshing the page. If the issue persists, check for any service outages or try accessing the app later.
 
 ## Tips and Tricks
-- Use a strong and unique password to protect your account and enhance security.
-- If you frequently access the application, enable browser-based password saving for quicker logins, if supported by your browser.
-- After logging in, explore the account and households sections to fully utilize the application's features, such as customizing your dashboard or managing tasks efficiently.
+To make the most of the Login feature, consider the following best practices:
+
+- Always use a strong, unique password to enhance account security.
+- If you frequently access the app, consider using browser features to save login credentials, but ensure this is done on trusted devices.
+- For a smoother experience, complete the registration process accurately to avoid login issues later.
+- If redirected unexpectedly after login, check the URL or navigation history to confirm the intended page was loaded.
