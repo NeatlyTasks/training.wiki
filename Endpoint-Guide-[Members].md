@@ -22,51 +22,50 @@
 - [Tips and Tricks](#tips-and-tricks)
 
 ## Recent Changes
-This section summarizes the key changes to the Members API and related schemas based on the last 5 commits. Changes are presented in reverse chronological order by commit date, focusing on aspects that affect API usage. Only the date is provided in the format "MMMM dd, yyyy".
+This section summarizes the key changes to the Members API based on the last three commits that modified relevant files. Changes are listed in reverse chronological order, focusing on impacts to API usage.
 
 - **July 11, 2025**:
-  - Minor updates to documentation in the API and schema files, including corrections to docstrings. No functional changes or updates to endpoints, schemas, or behaviors.
-  - Minor updates to documentation in the API and schema files, including corrections to docstrings. No functional changes or updates to endpoints, schemas, or behaviors.
-  - Minor updates to documentation in the API and schema files, including corrections to docstrings. No functional changes or updates to endpoints, schemas, or behaviors.
-  - Minor updates to documentation in the API and schema files, including corrections to docstrings. No functional changes or updates to endpoints, schemas, or behaviors.
+  - Minor updates to documentation in docstrings for member update and managed member creation endpoints; no functional changes or impact on API usage.
+- **July 11, 2025**:
+  - Minor documentation update in the docstring for the managed member creation endpoint; no changes to behavior or schema.
 - **July 10, 2025**:
-  - **Breaking Change:** Updated schemas for member creation and update with additional validation constraints, such as stricter patterns for usernames. This may require updates to request bodies in client applications to comply with new rules.
-  - Added new endpoints for managing managed members, including creation and retrieval. Users can now utilize these endpoints for features like assigning managers.
-  - Reorganized API code with section headers for better readability, but no changes to endpoint paths or behaviors.
+  - Added new endpoints for managing child members, including creation and retrieval.
+  - **Breaking Change:** Updated authorization logic in the member update endpoint, which may restrict access and require client updates to handle new permission checks.
+  - **Breaking Change:** Introduced new schemas for managed members, potentially requiring changes in request bodies for related operations.
 
 ## Overview
-The Members endpoint provides tools for users to manage their personal profiles, favorites, and relationships within the Neatly application. It supports creating, updating, and deleting member accounts, as well as handling features like profile pictures and managed member hierarchies. This helps maintain accurate user data and fosters better organization in shared environments.
-
-For authentication details, refer to the [Security Guide](Endpoint-Guide-[Security]).
+The Members endpoint provides functionality for managing user profiles within the Neatly application, including creating and updating accounts, handling favorites, and managing profile pictures. This feature supports personalized user experiences and household relationships, enhancing collaboration and organization. For details on authentication, refer to the [Security Guide](Endpoint-Guide-[Security]).
 
 ## Endpoints
-This section details each endpoint available in the Members API. Endpoints are listed in a logical order, with information on usage, authentication requirements, request examples, and possible responses.
+This section details all available endpoints for the Members API. Each endpoint is listed with its purpose, authentication requirements, HTTP method and path, request body example (if applicable), and a table of possible HTTP responses.
 
 ### 1. Create Member
-- **Description**: Register a new member account with required details like username and password.
+- **Description**: Register a new member account with details such as username, email, and password.
 - **Authentication**: Requires the user to be logged in.
 - **HTTP Method and Path**:
   ```http
   POST /members
   ```
-- **Request Body Example** (JSON format, using jsonc for comments):
+- **Request Body Example**:
   ```jsonc
   {
-    "first_name": "John",            // Required: String, minimum length 1
-    "username": "john_doe",          // Required: String, minimum length 3, alphanumeric with underscores
-    "password": "SecurePass123!",    // Required: String, minimum length 8
-    "last_name": "Doe",              // Optional: String, minimum length 1
-    "email": "john@example.com",     // Optional: Valid email address
-    "gender": "male",                // Optional: String, one of "male", "female", "other", or null
-    "age": 30,                       // Optional: Integer, between 0 and 120 inclusive
-    "pin": "1234"                    // Optional: String for PIN, can be null
+    "first_name": "John",                  // Required: User's first name
+    "username": "john_doe",                // Required: Unique username, min 3 characters, alphanumeric and underscores
+    "password": "SecurePass123!",          // Required: Password, min 8 characters
+    "last_name": "Doe",                    // Optional: User's last name
+    "email": "john@example.com",           // Optional: User's email address
+    "gender": "male",                      // Optional: User's gender (e.g., "male" or "female")
+    "age": 30,                             // Optional: User's age, between 0 and 120
+    "pin": "1234"                          // Optional: PIN for additional security
   }
   ```
 - **HTTP Responses**:
   | Code | Name          | Description |
   |------|---------------|-------------|
-  | 201  | Created       | Member created successfully. |
+  | 201  | Created       | Member account successfully created. |
   | 400  | Bad Request   | Invalid input or duplicate username/email. |
+  | 401  | Unauthorized  | Authentication failed. |
+  | 403  | Forbidden     | User not authorized to perform this action. |
 
 ### 2. Update Current Member
 - **Description**: Update the details of the currently authenticated member's profile.
@@ -75,18 +74,18 @@ This section details each endpoint available in the Members API. Endpoints are l
   ```http
   PUT /members/me
   ```
-- **Request Body Example** (JSON format, using jsonc for comments):
+- **Request Body Example**:
   ```jsonc
   {
-    "first_name": "John",            // Optional: String, minimum length 1
-    "last_name": "Smith",            // Optional: String, minimum length 1
-    "username": "john_smith",        // Optional: String, minimum length 3, alphanumeric with underscores
-    "email": "john.smith@example.com", // Optional: Valid email address
-    "password": "NewSecurePass!",    // Optional: String, minimum length 8
-    "gender": "male",                // Optional: String, one of "male", "female", "other", or null
-    "age": 31,                       // Optional: Integer, between 0 and 120 inclusive
-    "active": true,                  // Optional: Boolean, indicates if the member is active
-    "pin": "5678"                    // Optional: String for PIN, can be null
+    "first_name": "John",                  // Optional: Updated first name
+    "last_name": "Smith",                  // Optional: Updated last name
+    "username": "john_smith",              // Optional: Updated username, must be unique
+    "email": "john.smith@example.com",     // Optional: Updated email, must be unique
+    "password": "NewSecurePass!",          // Optional: Updated password, min 8 characters
+    "gender": "male",                      // Optional: Updated gender
+    "age": 31,                             // Optional: Updated age, between 0 and 120
+    "active": true,                        // Optional: Update account status
+    "pin": "5678"                          // Optional: Updated PIN
   }
   ```
 - **HTTP Responses**:
@@ -94,6 +93,8 @@ This section details each endpoint available in the Members API. Endpoints are l
   |------|---------------|-------------|
   | 200  | OK            | Member updated successfully. |
   | 400  | Bad Request   | Invalid input or duplicate username/email. |
+  | 401  | Unauthorized  | Authentication failed. |
+  | 403  | Forbidden     | Not authorized to update (e.g., for managed members). |
   | 404  | Not Found     | Member not found. |
 
 ### 3. Update Member by ID
@@ -103,18 +104,18 @@ This section details each endpoint available in the Members API. Endpoints are l
   ```http
   PUT /members/{member_id}
   ```
-- **Request Body Example** (JSON format, using jsonc for comments):
+- **Request Body Example**:
   ```jsonc
   {
-    "first_name": "John",            // Optional: String, minimum length 1
-    "last_name": "Smith",            // Optional: String, minimum length 1
-    "username": "john_smith",        // Optional: String, minimum length 3, alphanumeric with underscores
-    "email": "john.smith@example.com", // Optional: Valid email address
-    "password": "NewSecurePass!",    // Optional: String, minimum length 8
-    "gender": "male",                // Optional: String, one of "male", "female", "other", or null
-    "age": 31,                       // Optional: Integer, between 0 and 120 inclusive
-    "active": true,                  // Optional: Boolean, indicates if the member is active
-    "pin": "5678"                    // Optional: String for PIN, can be null
+    "first_name": "Jane",                  // Optional: Updated first name
+    "last_name": "Doe",                    // Optional: Updated last name
+    "username": "jane_doe",                // Optional: Updated username, must be unique
+    "email": "jane@example.com",           // Optional: Updated email, must be unique
+    "password": "SecurePass123!",          // Optional: Updated password, min 8 characters
+    "gender": "female",                    // Optional: Updated gender
+    "age": 28,                             // Optional: Updated age, between 0 and 120
+    "active": false,                       // Optional: Update account status
+    "pin": "4321"                          // Optional: Updated PIN
   }
   ```
 - **HTTP Responses**:
@@ -122,21 +123,23 @@ This section details each endpoint available in the Members API. Endpoints are l
   |------|---------------|-------------|
   | 200  | OK            | Member updated successfully. |
   | 400  | Bad Request   | Invalid input or duplicate username/email. |
+  | 401  | Unauthorized  | Authentication failed. |
   | 403  | Forbidden     | Not authorized to update this member. |
   | 404  | Not Found     | Member not found. |
 
 ### 4. Delete Current Member
-- **Description**: Permanently delete the currently authenticated member's account.
+- **Description**: Delete the account of the currently authenticated member.
 - **Authentication**: Requires the user to be logged in.
 - **HTTP Method and Path**:
   ```http
   DELETE /members/me
   ```
-- **Request Body**: No request body is needed for this endpoint.
+- **Request Body**: No request body is needed, as this endpoint operates on the authenticated user.
 - **HTTP Responses**:
   | Code | Name          | Description |
   |------|---------------|-------------|
   | 204  | No Content    | Member deleted successfully. |
+  | 401  | Unauthorized  | Authentication failed. |
   | 404  | Not Found     | Member not found. |
 
 ### 5. Get Current Member
@@ -146,11 +149,12 @@ This section details each endpoint available in the Members API. Endpoints are l
   ```http
   GET /members/me
   ```
-- **Request Body**: No request body is needed for this endpoint.
+- **Request Body**: No request body is needed, as this endpoint uses authentication to identify the user.
 - **HTTP Responses**:
   | Code | Name          | Description |
   |------|---------------|-------------|
-  | 200  | OK            | Member details returned successfully. |
+  | 200  | OK            | Member details returned. |
+  | 401  | Unauthorized  | Authentication failed. |
   | 404  | Not Found     | Member not found. |
 
 ### 6. Search Members
@@ -160,102 +164,108 @@ This section details each endpoint available in the Members API. Endpoints are l
   ```http
   POST /members/search
   ```
-- **Request Body Example** (JSON format, using jsonc for comments):
+- **Request Body Example**:
   ```jsonc
   {
-    "id": 123,                       // Optional: Integer, member ID
-    "first_name": "John",            // Optional: String, minimum length 1
-    "last_name": "Doe",              // Optional: String, minimum length 1
-    "username": "john_doe",          // Optional: String, minimum length 3, alphanumeric with underscores
-    "email": "john@example.com",     // Optional: Valid email address
-    "role": "adult",                 // Optional: String, one of "adult", "child", etc.
-    "gender": "male",                // Optional: String, one of "male", "female", "other", or null
-    "age": 30,                       // Optional: Integer, between 0 and 120 inclusive
-    "active": true                   // Optional: Boolean, indicates if the member is active
+    "id": 123,                           // Optional: Member ID to search by
+    "first_name": "John",                // Optional: First name filter
+    "last_name": "Doe",                  // Optional: Last name filter
+    "username": "john_doe",              // Optional: Username filter
+    "email": "john@example.com",         // Optional: Email filter
+    "role": "adult",                     // Optional: Role filter (e.g., "adult" or "child")
+    "gender": "male",                    // Optional: Gender filter
+    "age": 30,                           // Optional: Age filter
+    "active": true                       // Optional: Active status filter
   }
   ```
 - **HTTP Responses**:
   | Code | Name          | Description |
   |------|---------------|-------------|
   | 200  | OK            | List of matching members returned. |
-  | 404  | Not Found     | No member found for the specified ID filter. |
+  | 400  | Bad Request   | Invalid search criteria. |
+  | 401  | Unauthorized  | Authentication failed. |
+  | 404  | Not Found     | No members found for the given ID. |
 
 ### 7. Add Favorite
-- **Description**: Add a favorite entity (e.g., task or project) for the current user.
+- **Description**: Mark an entity (e.g., task or project) as a favorite for the current user.
 - **Authentication**: Requires the user to be logged in.
 - **HTTP Method and Path**:
   ```http
   POST /members/favorites
   ```
-- **Request Body Example** (JSON format, using jsonc for comments):
+- **Request Body Example**:
   ```jsonc
   {
-    "favoritable_type": "task",      // Required: String, type of entity (e.g., "task", "project")
-    "favoritable_id": 456            // Required: Integer, ID of the entity
+    "favoritable_type": "task",          // Required: Type of entity to favorite (e.g., "task", "project")
+    "favoritable_id": 456                // Required: ID of the entity to favorite
   }
   ```
 - **HTTP Responses**:
   | Code | Name          | Description |
   |------|---------------|-------------|
   | 201  | Created       | Favorite added successfully. |
-  | 400  | Bad Request   | Favorite already exists. |
+  | 400  | Bad Request   | Favorite already exists or invalid input. |
+  | 401  | Unauthorized  | Authentication failed. |
 
 ### 8. Delete Favorite
-- **Description**: Remove a favorite entity for the current user by specifying its type and ID.
+- **Description**: Remove a favorite entity for the current user.
 - **Authentication**: Requires the user to be logged in.
 - **HTTP Method and Path**:
   ```http
   DELETE /members/favorites
   ```
-- **Request Body**: No request body is needed; use query parameters for `favoritable_type` and `favoritable_id`.
+- **Request Body**: No request body is needed; use query parameters for entity type and ID.
 - **HTTP Responses**:
   | Code | Name          | Description |
   |------|---------------|-------------|
   | 204  | No Content    | Favorite deleted successfully. |
+  | 401  | Unauthorized  | Authentication failed. |
   | 404  | Not Found     | Favorite not found. |
 
 ### 9. Upload Profile Picture
-- **Description**: Upload or update the profile picture for the current member.
+- **Description**: Upload or update the profile picture for the current user.
 - **Authentication**: Requires the user to be logged in.
 - **HTTP Method and Path**:
   ```http
   POST /members/me/profile-picture
   ```
-- **Request Body**: This endpoint uses multipart/form-data. Provide a file in the `file` field.
+- **Request Body Example**: This endpoint uses multipart/form-data. Provide a file in the "file" field; no JSON body is used.
 - **HTTP Responses**:
   | Code | Name          | Description |
   |------|---------------|-------------|
   | 200  | OK            | Profile picture uploaded and member updated. |
-  | 400  | Bad Request   | Invalid file or upload error. |
+  | 400  | Bad Request   | Invalid file or no file provided. |
+  | 401  | Unauthorized  | Authentication failed. |
 
 ### 10. Delete Profile Picture
-- **Description**: Remove the profile picture for the current member.
+- **Description**: Remove the profile picture for the current user.
 - **Authentication**: Requires the user to be logged in.
 - **HTTP Method and Path**:
   ```http
   DELETE /members/me/profile-picture
   ```
-- **Request Body**: No request body is needed for this endpoint.
+- **Request Body**: No request body is needed.
 - **HTTP Responses**:
   | Code | Name          | Description |
   |------|---------------|-------------|
   | 200  | OK            | Profile picture deleted and member updated. |
   | 400  | Bad Request   | No profile picture exists to delete. |
+  | 401  | Unauthorized  | Authentication failed. |
 
 ### 11. Create Managed Member
-- **Description**: Create a new managed member (e.g., for child accounts) and assign the current user as a manager.
+- **Description**: Create a new managed member (e.g., a child account) with the current user as manager.
 - **Authentication**: Requires the user to be logged in.
 - **HTTP Method and Path**:
   ```http
   POST /members/managed-members
   ```
-- **Request Body Example** (JSON format, using jsonc for comments):
+- **Request Body Example**:
   ```jsonc
   {
-    "first_name": "ChildName",       // Required: String, minimum length 1
-    "last_name": "FamilyName",       // Optional: String, minimum length 1
-    "gender": "other",               // Optional: String, one of "male", "female", "other", or null
-    "age": 10                        // Optional: Integer, between 0 and 120 inclusive
+    "first_name": "ChildName",           // Required: First name of the managed member
+    "last_name": "LastName",             // Optional: Last name
+    "gender": "female",                  // Optional: Gender
+    "age": 10                            // Optional: Age, between 0 and 120
   }
   ```
 - **HTTP Responses**:
@@ -263,7 +273,8 @@ This section details each endpoint available in the Members API. Endpoints are l
   |------|---------------|-------------|
   | 201  | Created       | Managed member created successfully. |
   | 400  | Bad Request   | Invalid input or email already exists. |
-  | 403  | Forbidden     | Not authorized (e.g., user not an adult). |
+  | 401  | Unauthorized  | Authentication failed. |
+  | 403  | Forbidden     | Only adults can create managed members. |
 
 ### 12. Get Managed Members for Current User
 - **Description**: Retrieve a list of managed members for the current user.
@@ -272,25 +283,27 @@ This section details each endpoint available in the Members API. Endpoints are l
   ```http
   GET /members/me/managed-members
   ```
-- **Request Body**: No request body is needed for this endpoint.
+- **Request Body**: No request body is needed.
 - **HTTP Responses**:
   | Code | Name          | Description |
   |------|---------------|-------------|
   | 200  | OK            | List of managed members returned. |
+  | 401  | Unauthorized  | Authentication failed. |
 
 ### 13. Get Managed Members by Member ID
-- **Description**: Retrieve managed members for a specified member ID, with authorization checks.
+- **Description**: Retrieve managed members for a specified member ID, with household-based authorization.
 - **Authentication**: Requires the user to be logged in.
 - **HTTP Method and Path**:
   ```http
   GET /members/{member_id}/managed-members
   ```
-- **Request Body**: No request body is needed for this endpoint.
+- **Request Body**: No request body is needed.
 - **HTTP Responses**:
   | Code | Name          | Description |
   |------|---------------|-------------|
   | 200  | OK            | List of managed members returned. |
-  | 403  | Forbidden     | Not authorized to view this member's managed members. |
+  | 401  | Unauthorized  | Authentication failed. |
+  | 403  | Forbidden     | Not authorized to view (e.g., not in same household). |
   | 404  | Not Found     | Member not found. |
 
 ### 14. Get Managers for Current User
@@ -300,54 +313,57 @@ This section details each endpoint available in the Members API. Endpoints are l
   ```http
   GET /members/me/managers
   ```
-- **Request Body**: No request body is needed for this endpoint.
+- **Request Body**: No request body is needed.
 - **HTTP Responses**:
   | Code | Name          | Description |
   |------|---------------|-------------|
   | 200  | OK            | List of managers returned. |
+  | 401  | Unauthorized  | Authentication failed. |
 
 ### 15. Get Managers by Member ID
-- **Description**: Retrieve managers for a specified member ID, with authorization checks.
+- **Description**: Retrieve managers for a specified member ID, with household-based authorization.
 - **Authentication**: Requires the user to be logged in.
 - **HTTP Method and Path**:
   ```http
   GET /members/{member_id}/managers
   ```
-- **Request Body**: No request body is needed for this endpoint.
+- **Request Body**: No request body is needed.
 - **HTTP Responses**:
   | Code | Name          | Description |
   |------|---------------|-------------|
   | 200  | OK            | List of managers returned. |
-  | 403  | Forbidden     | Not authorized to view this member's managers. |
+  | 401  | Unauthorized  | Authentication failed. |
+  | 403  | Forbidden     | Not authorized to view (e.g., not in same household). |
   | 404  | Not Found     | Member not found. |
 
 ### 16. Add Manager to Member
-- **Description**: Assign a new manager to a specified managed member.
+- **Description**: Assign a new manager to a managed member.
 - **Authentication**: Requires the user to be logged in.
 - **HTTP Method and Path**:
   ```http
   POST /members/{member_id}/managers/{manager_id}
   ```
-- **Request Body**: No request body is needed for this endpoint.
+- **Request Body**: No request body is needed; use path parameters for member and manager IDs.
 - **HTTP Responses**:
   | Code | Name          | Description |
   |------|---------------|-------------|
   | 204  | No Content    | Manager assigned successfully. |
   | 400  | Bad Request   | Manager already assigned. |
+  | 401  | Unauthorized  | Authentication failed. |
   | 403  | Forbidden     | Not authorized to manage this member. |
   | 404  | Not Found     | Member or manager not found. |
 
 ## Error Handling
-Common errors when using the Members API include authentication issues, invalid input, and authorization failures. Here are some examples and troubleshooting steps:
-- **400 Bad Request**: Occurs when input data violates schema constraints, such as duplicate usernames or emails. Ensure all required fields are provided and values meet the specified constraints (e.g., minimum length, valid email format). Check the response detail for specific error messages.
-- **403 Forbidden**: Happens when the user lacks permission, such as attempting to update another member's details without authorization. Verify that the authenticated user has the necessary role or relationship (e.g., manager status) and is part of the same household.
-- **404 Not Found**: Returned when a member or favorite does not exist. Confirm that the ID or other identifiers are correct and that the resource has not been deleted.
-- **General Troubleshooting**: Always include proper authentication headers. For endpoints with optional fields, test with minimal required data first. If errors persist, review the response body for detailed messages and ensure client requests align with the documented schemas.
+Common errors when using the Members API include:
+- **400 Bad Request**: Occurs due to invalid input, such as duplicate usernames or emails, or missing required fields. Troubleshooting: Validate input data against the schema and ensure uniqueness checks are performed before sending requests.
+- **401 Unauthorized**: Indicates authentication failure, often from missing or invalid credentials. Troubleshooting: Ensure the user is logged in and the access token is valid; refer to the Security Guide for authentication setup.
+- **403 Forbidden**: Happens when the user lacks permission, such as attempting to update another member's details without authorization. Troubleshooting: Check user roles and household affiliations; only managers or the member themselves can perform certain actions.
+- **404 Not Found**: Returned when a member or favorite does not exist. Troubleshooting: Verify the ID or search criteria and handle cases where resources may have been deleted.
+Always review response details for specific error messages to guide debugging.
 
 ## Tips and Tricks
-- Always include authentication to access endpoints, as most require the user to be logged in. Refer to the Security Guide for setup.
-- When updating members, use optional fields sparingly to avoid unnecessary changes; only send fields that need updating.
-- For search operations, start with broad queries and refine filters to improve efficiency and reduce error rates.
-- Handle file uploads (e.g., profile pictures) carefully, ensuring the file is in an accepted format and size to avoid 400 errors.
-- Cache responses for read-only endpoints like getting member details to reduce API calls and improve performance.
-- Test endpoints with sample data to understand constraints, such as username patterns, before integrating into applications.
+- Use the search endpoint with optional filters to efficiently retrieve specific members without fetching all data.
+- When updating member details, only include fields that need to change to minimize data transfer and avoid unnecessary errors.
+- Ensure passwords meet complexity requirements (e.g., minimum length) to prevent 400 errors during creation or updates.
+- For profile picture management, handle file uploads carefully, ensuring the file is in an acceptable format to avoid bad request errors.
+- Test endpoints with authentication to understand permission boundaries, especially for managed member features.
