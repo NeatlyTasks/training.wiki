@@ -2,79 +2,82 @@
 - [Recent Changes](#recent-changes)
 - [Overview](#overview)
 - [Key Functionalities](#key-functionalities)
-  - [1. Creating a New Account](#1-creating-a-new-account)
 - [Error Handling](#error-handling)
 - [Tips and Tricks](#tips-and-tricks)
 
 ## Recent Changes
-This section summarizes the key changes to the Createmember feature based on the last three commits, focusing on aspects that affect user experience such as new features, UI updates, or bug fixes. Changes are listed in reverse chronological order.
+This section summarizes the key changes to the Createmember feature based on the last three commits, focusing on impacts to user experience. Changes are listed in reverse chronological order.
 
-- **August 01, 2025**: 
-  - Bug fix to ensure correct API communication, resolving potential errors during account creation.
-- **July 08, 2025**: 
-  - New functionality added to automatically log in the user after successful account creation, improving the signup process by redirecting directly to the account page.
-- **July 01, 2025**: 
-  - No user-facing changes; internal updates to configuration settings.
+- **August 03, 2025**:
+  - Bug fix: Resolved an issue with the login process to ensure reliable account creation and access.
+  
+- **August 01, 2025**:
+  - Bug fix: Corrected API endpoint paths to prevent errors during account creation and subsequent login.
+  
+- **July 08, 2025**:
+  - New functionality: Added automatic login after account creation, enabling users to access their account immediately without needing to log in separately.
+
+No breaking changes were identified in these commits that would require users to adjust their usage.
 
 ## Overview
-The Createmember feature allows users to create a new account for the Neatly application. This process enables individuals to join the platform, access personalized features, and participate in household or community activities. Benefits include a straightforward registration process that provides immediate access to the app, enhancing user onboarding and engagement.
+The Createmember feature allows users to create a new account for the Neatly application, facilitating easy registration and access to personalized services. This feature streamlines the onboarding process, ensuring users can quickly start using the app with their own credentials. Benefits include simplified account setup and immediate access to features upon creation.
 
-Prerequisites include an internet connection and ensuring that the username and email are not already in use. This feature interacts with the login system, so for more details on authentication, refer to the [Login Feature Guide](Frontend-Guide-Login.md).
+Prerequisites include being on the create account page, which is typically accessed when not logged in. This feature interacts with the login process, so for more details, refer to the [Login Feature Guide](Frontend-Guide-[Login].md).
 
 ## Key Functionalities
-The Createmember feature provides a simple interface for registering a new user account. Below are the main functionalities, described with step-by-step instructions for ease of use.
+The Createmember feature provides a straightforward way to register a new user account. Below are the main functionalities, with step-by-step instructions for use.
 
 ### 1. Creating a New Account
-This functionality guides users through the process of signing up with the required details. It involves filling out a form and submitting it to create an account.
+This functionality enables users to sign up by providing basic personal and account details. Upon successful creation, users are automatically logged in and redirected to their account page.
 
-- **Description**: Users enter their personal information to create a new account, which is then verified and activated. Upon success, the user is automatically logged in and redirected.
-- **Step-by-Step Instructions**:
-  1. Navigate to the account creation page, typically accessed via a "Sign Up" or "Create Account" link on the login page.
-  2. Fill in the required fields in the form: first name, last name, username, email, and password.
-  3. Review the entered information for accuracy.
-  4. Click the "Create Account" button to submit the form.
-  5. If successful, a confirmation message appears, and the user is redirected to their account dashboard.
-- **Inputs Required**:
-  - First Name: A text field for the user's given name.
-  - Last Name: A text field for the user's family name.
-  - Username: A unique identifier for login purposes.
-  - Email: A valid email address for verification and communication.
-  - Password: A secure password meeting any application-specific strength requirements.
-- **Expected Outcomes**: 
-  - Successful creation results in an account being added to the system, with the user logged in and directed to the account page.
-  - If there are issues, an error message is displayed, and the user remains on the creation page.
-- **Specific Requirements**: The user must have a stable internet connection, and the username and email must be unique within the system.
+**Step-by-step instructions:**
+1. Navigate to the "Create Account" page, usually accessible from the login screen or homepage.
+2. Fill in the required form fields with your details.
+3. Review the information for accuracy.
+4. Submit the form by clicking the "Create Account" button.
+5. If successful, you will be automatically logged in and taken to your account dashboard.
 
-**Account Creation Workflow**  
-The following flowchart illustrates the key steps involved in creating an account, helping visualize the process flow.
+**Required inputs:**
+- First name: Enter your given name.
+- Last name: Enter your family name.
+- Username: Choose a unique identifier for your account.
+- Email: Provide a valid email address for verification and communication.
+- Password: Set a secure password for account protection.
+
+**Expected outcomes:**
+- Successful creation results in an account being added to the system, with automatic login and redirection to the account page.
+- If there are issues, such as duplicate usernames or emails, an error message will be displayed.
+
+This process involves multiple steps, as visualized in the following flowchart:
+
+**Flowchart: Illustrating the account creation workflow.**
 
 ```mermaid
 graph LR
-    A[Start] --> B[Fill out form with details]
-    B --> C[Submit form]
-    C --> D{Response Status}
-    D -- 201 --> E[Account created; auto-login and redirect]
-    D -- 400 or Error --> F[Display error message]
-    E --> G[End]
-    F --> G[End]
+    A[Start] --> B[Navigate to Create Account Page]
+    B --> C[Fill in Form Fields]
+    C --> D[Submit Form]
+    D --> E{Response Check}
+    E -->|Success| F[Automatic Login and Redirect]
+    E -->|Error| G[Display Error Message]
+    F --> H[End]
+    G --> H[End]
 ```
 
 ## Error Handling
-Users may encounter errors during the account creation process due to various reasons. Below is a list of common issues and troubleshooting steps:
+Users may encounter various errors when using the Createmember feature. Below is a list of common issues, along with troubleshooting steps:
 
-- **Username or Email Already Exists**: This error occurs if the chosen username or email is in use.  
-  - Troubleshooting: Try a different username or email address. Ensure the email is correctly formatted and not associated with an existing account.
+- **Username or email already exists:** This occurs if the chosen username or email is in use. **Troubleshooting:** Try a different username or email address, and ensure it is unique before submitting.
   
-- **Network Error**: Indicates a problem with the internet connection or server communication.  
-  - Troubleshooting: Check your internet connection, refresh the page, and try again. If the issue persists, contact support for assistance.
+- **Network error:** This can happen due to connectivity issues. **Troubleshooting:** Check your internet connection, refresh the page, and try again. If the problem persists, contact support.
   
-- **Invalid Input**: Errors related to missing or incorrect data in the form fields.  
-  - Troubleshooting: Verify that all fields are filled out correctly, especially ensuring the email is valid and the password meets any complexity rules. Resubmit the form after corrections.
+- **Invalid input:** Errors may arise if required fields are missing or incorrectly formatted. **Troubleshooting:** Verify that all fields are filled out correctly, such as using a valid email format, and resubmit the form.
+  
+- **Server error:** A general error message may indicate a temporary system issue. **Troubleshooting:** Wait a few minutes and attempt the process again, or check for any application announcements regarding outages.
 
 ## Tips and Tricks
 To make the most of the Createmember feature, consider the following best practices:
-
-- Use a strong, unique password to enhance account security, combining letters, numbers, and symbols.
-- Choose a memorable username that is easy to recall for future logins.
-- If you encounter repeated errors, clear your browser cache or try using a different device to rule out local issues.
-- For new users, review the [Login Feature Guide](Frontend-Guide-Login.md) to understand how account creation integrates with the overall authentication process.
+- Choose a strong, unique password to enhance account security, incorporating a mix of letters, numbers, and symbols.
+- Use a valid email address, as it may be used for account verification or recovery in the future.
+- Double-check all entered information before submitting to avoid common errors and resubmissions.
+- If you're creating an account for shared use, ensure the username and email are not already associated with another user in the system.
