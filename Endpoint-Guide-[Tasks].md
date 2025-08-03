@@ -2,224 +2,224 @@
 - [Recent Changes](#recent-changes)
 - [Overview](#overview)
 - [Endpoints](#endpoints)
-  - [1. Create a Task](#1-create-a-task)
-  - [2. Update a Task](#2-update-a-task)
-  - [3. Delete a Task](#3-delete-a-task)
-  - [4. Search for Tasks](#4-search-for-tasks)
-  - [5. Add an Assignee to a Task](#5-add-an-assignee-to-a-task)
-  - [6. Remove an Assignee from a Task](#6-remove-an-assignee-from-a-task)
-  - [7. Add a List to a Task](#7-add-a-list-to-a-task)
-  - [8. Remove a List from a Task](#8-remove-a-list-from-a-task)
+  - [1. Create Task](#1-create-task)
+  - [2. Update Task](#2-update-task)
+  - [3. Delete Task](#3-delete-task)
+  - [4. Search Tasks](#4-search-tasks)
+  - [5. Add Assignee](#5-add-assignee)
+  - [6. Remove Assignee](#6-remove-assignee)
+  - [7. Add List](#7-add-list)
+  - [8. Remove List](#8-remove-list)
 - [Error Handling](#error-handling)
 - [Tips and Tricks](#tips-and-tricks)
 
 ## Recent Changes
-This section summarizes key changes to the Tasks API and related schemas based on the last three commits that affected these components. Changes are presented in reverse chronological order, focusing on user impacts such as new features, modifications, or breaking changes.
+This section summarizes the most recent changes to the Tasks API based on the last three commits that modified the relevant API and schema files. Changes are listed in reverse chronological order, focusing on aspects that affect API usage.
 
-- **July 16, 2025**:
-  - **Breaking Change:** Made the `project_id` optional when creating or updating tasks; tasks can now be created without being associated with a project.
+- **August 03, 2025**:
+  - Added trailing slashes to endpoint paths for better URL consistency. **Breaking Change:** Update all API calls to include trailing slashes (e.g., use `/task/{task_id}/` instead of `/task/{task_id}`) to avoid 404 errors.
 - **July 11, 2025**:
-  - Minor documentation updates in the API and schemas; no functional changes or user impacts.
+  - Minor documentation updates in the create task endpoint, with no changes to functionality or schema.
 - **July 11, 2025**:
-  - Minor documentation updates in the API; no functional changes or user impacts.
+  - Minor documentation updates in the create task endpoint, with no changes to functionality or schema.
 
 ## Overview
-The Tasks endpoint allows users to manage tasks within their household, including creating, updating, deleting, searching, and assigning tasks to members. This feature supports organization and collaboration by enabling task assignments, due dates, and categorization, which can improve productivity and accountability in group settings.
+The Tasks endpoint enables users to manage tasks within their household, facilitating organization of daily activities, assignment of responsibilities, and progress tracking. This includes creating, updating, deleting, searching, and managing task relationships such as assignees and lists.
 
 For authentication details, refer to the [Security Guide](Endpoint-Guide-[Security]).
 
 ## Endpoints
-This section details the available endpoints for interacting with the Tasks API. Each endpoint is listed with its purpose, authentication requirements, HTTP method and path, request body example (if applicable), and a table of possible HTTP responses.
+This section details the available endpoints for the Tasks API. Each endpoint is described with its purpose, authentication requirements, HTTP method and path, request body (if applicable), and possible HTTP responses.
 
-### 1. Create a Task
-- **Description**: This endpoint creates a new task within the user's household. The task can include details like title, due date, and assignments.
+### 1. Create Task
+- **Description**: Creates a new task within the user's household. The task is associated with a project and can include optional details like assignees, lists, and tags.
 - **Authentication**: Requires the user to be logged in and have a household selected.
 - **HTTP Method and Path**:
   ```http
-  POST /task
+  POST /task/
   ```
-- **Request Body Example**: The request body must include required fields and can include optional ones. Below is an example in JSON with comments aligned for readability.
+- **Request Body Example** (JSON format with comments indicating required/optional fields and constraints):
   ```jsonc
   {
-    "title":           "Finish report",          // Required: String, minimum length of 1 character
-    "project_id":      123,                      // Optional: Positive integer, ID of the project; can be null
-    "description":     "Complete the annual report", // Optional: String, minimum length of 1 character
-    "due_datetime":    "2025-08-15T17:00:00",    // Optional: ISO 8601 datetime string
-    "category":        "Work",                   // Optional: String, minimum length of 1 character
-    "recurrence":      5,                        // Optional: Positive integer, number of recurrence intervals
-    "duration":        "PT2H",                   // Optional: ISO 8601 duration string (e.g., "PT2H" for 2 hours)
-    "recurrence_unit": "WEEKLY",                 // Optional: Enum string (e.g., "NONE", "DAILY", "WEEKLY"); defaults to "NONE"
-    "complexity":      "MEDIUM",                 // Optional: Enum string (e.g., "LOW", "MEDIUM", "HIGH"); defaults to "LOW"
-    "assignees":       [1, 2],                   // Optional: Array of positive integers, member IDs
-    "lists":           [101, 102],               // Optional: Array of positive integers, list IDs
-    "tags":            [201, 202]                // Optional: Array of positive integers, tag IDs
+    "title":           "Example Task",          // Required: String, minimum length 1
+    "project_id":      123,                     // Optional: Integer, ID of the project; must belong to the household
+    "description":     "Task description",      // Optional: String
+    "due_datetime":    "2023-01-01T12:00:00Z",  // Optional: ISO 8601 datetime string
+    "category":        "Work",                  // Optional: String
+    "recurrence":      5,                       // Optional: Integer, number of recurrence intervals
+    "duration":        "P2D",                   // Optional: ISO 8601 duration string (e.g., "P2D" for 2 days)
+    "recurrence_unit": "DAILY",                 // Optional: String enum (e.g., "DAILY", "WEEKLY"), default "NONE"
+    "complexity":      "MEDIUM",                // Optional: String enum (e.g., "LOW", "MEDIUM", "HIGH"), default "LOW"
+    "assignees":       [1, 2],                  // Optional: Array of integers, member IDs; must belong to the household
+    "lists":           [3, 4],                  // Optional: Array of integers, list IDs; must belong to the household
+    "tags":            [5, 6]                   // Optional: Array of integers, tag IDs; must belong to the household
   }
   ```
 - **HTTP Responses**:
-  | Code | Name          | Description |
-  |------|---------------|-------------|
-  | 201  | Created       | Task was successfully created. |
-  | 400  | Bad Request   | Invalid input, such as an invalid project ID or assignee. |
-  | 403  | Forbidden     | User is not authorized to perform the action. |
-  | 404  | Not Found     | Resource not found, e.g., invalid household. |
+  | Code | Name     | Description |
+  |------|----------|-------------|
+  | 201  | Created  | Task successfully created |
+  | 400  | Bad Request | Invalid input, such as an invalid project ID or assignee not in household |
+  | 403  | Forbidden | User not authorized to create tasks in the household |
+  | 404  | Not Found | Resource not found, e.g., invalid household or project |
 
-### 2. Update a Task
-- **Description**: This endpoint updates an existing task's details, supporting partial updates where only provided fields are changed.
+### 2. Update Task
+- **Description**: Updates an existing task's details. Only the provided fields are modified, supporting partial updates.
 - **Authentication**: Requires the user to be logged in and have a household selected.
 - **HTTP Method and Path**:
   ```http
-  PUT /task/{task_id}
+  PUT /task/{task_id}/
   ```
-- **Request Body Example**: All fields are optional. Provide only the fields that need to be updated.
+- **Request Body Example** (JSON format with comments indicating required/optional fields and constraints):
   ```jsonc
   {
-    "title":           "Updated report title",   // Optional: String, minimum length of 1 character
-    "description":     "Revised description",     // Optional: String, minimum length of 1 character
-    "project_id":      124,                      // Optional: Positive integer, ID of the project; can be null
-    "category":        "Urgent Work",            // Optional: String, minimum length of 1 character
-    "recurrence":      3,                        // Optional: Positive integer, number of recurrence intervals
-    "due_datetime":    "2025-08-20T18:00:00",    // Optional: ISO 8601 datetime string
-    "duration":        "PT3H",                   // Optional: ISO 8601 duration string
-    "recurrence_unit": "MONTHLY",                // Optional: Enum string (e.g., "NONE", "DAILY", "WEEKLY")
-    "complexity":      "HIGH",                   // Optional: Enum string (e.g., "LOW", "MEDIUM", "HIGH")
-    "completed":       true,                     // Optional: Boolean, indicates if the task is completed
-    "active":          false,                    // Optional: Boolean, indicates if the task is active
-    "assignees":       [2, 3],                   // Optional: Array of positive integers, member IDs (replaces existing assignees)
-    "lists":           [103],                    // Optional: Array of positive integers, list IDs (replaces existing lists)
-    "tags":            [203]                     // Optional: Array of positive integers, tag IDs (replaces existing tags)
+    "title":           "Updated Task Title",    // Optional: String, minimum length 1
+    "description":     "Updated description",   // Optional: String
+    "project_id":      456,                     // Optional: Integer, ID of the project; must belong to the household
+    "category":        "Personal",              // Optional: String
+    "recurrence":      10,                      // Optional: Integer, number of recurrence intervals
+    "due_datetime":    "2023-01-02T12:00:00Z",  // Optional: ISO 8601 datetime string
+    "duration":        "PT2H",                  // Optional: ISO 8601 duration string (e.g., "PT2H" for 2 hours)
+    "recurrence_unit": "WEEKLY",                // Optional: String enum (e.g., "DAILY", "WEEKLY")
+    "complexity":      "HIGH",                  // Optional: String enum (e.g., "LOW", "MEDIUM", "HIGH")
+    "completed":       true,                    // Optional: Boolean, indicates task completion status
+    "active":          false,                   // Optional: Boolean, indicates if task is active
+    "assignees":       [2, 3],                  // Optional: Array of integers, member IDs; replaces existing assignees
+    "lists":           [4, 5],                  // Optional: Array of integers, list IDs; replaces existing lists
+    "tags":            [6, 7]                   // Optional: Array of integers, tag IDs; replaces existing tags
   }
   ```
 - **HTTP Responses**:
-  | Code | Name          | Description |
-  |------|---------------|-------------|
-  | 200  | OK            | Task was successfully updated. |
-  | 400  | Bad Request   | Invalid input, such as an invalid ID or field value. |
-  | 403  | Forbidden     | User is not the task's author and cannot update it. |
-  | 404  | Not Found     | Task does not exist or is not in the user's household. |
+  | Code | Name     | Description |
+  |------|----------|-------------|
+  | 200  | OK       | Task successfully updated |
+  | 400  | Bad Request | Invalid input, such as an invalid project ID or member not in household |
+  | 403  | Forbidden | User not the task author or not authorized |
+  | 404  | Not Found | Task not found or not in user's household |
 
-### 3. Delete a Task
-- **Description**: This endpoint deletes an existing task from the system.
+### 3. Delete Task
+- **Description**: Deletes an existing task from the system.
 - **Authentication**: Requires the user to be logged in and have a household selected.
 - **HTTP Method and Path**:
   ```http
-  DELETE /task/{task_id}
+  DELETE /task/{task_id}/
   ```
-- **Request Body Example**: No request body is needed for this endpoint, as all necessary information is provided in the path.
+- **Request Body**: No request body is needed for this endpoint.
 - **HTTP Responses**:
-  | Code | Name          | Description |
-  |------|---------------|-------------|
-  | 204  | No Content    | Task was successfully deleted. |
-  | 403  | Forbidden     | User is not the task's author and cannot delete it. |
-  | 404  | Not Found     | Task does not exist or is not in the user's household. |
+  | Code | Name     | Description |
+  |------|----------|-------------|
+  | 204  | No Content | Task successfully deleted |
+  | 403  | Forbidden | User not the task author or not authorized |
+  | 404  | Not Found | Task not found or not in user's household |
 
-### 4. Search for Tasks
-- **Description**: This endpoint searches for tasks within the user's household based on provided filters. If no filters are given, it returns all tasks in the household.
+### 4. Search Tasks
+- **Description**: Searches for tasks within the user's household based on provided filters. Returns a single task if an ID is specified, or a list of matching tasks otherwise.
 - **Authentication**: Requires the user to be logged in and have a household selected.
 - **HTTP Method and Path**:
   ```http
-  POST /task/search
+  POST /task/search/
   ```
-- **Request Body Example**: All fields are optional filters. Use any combination to narrow down results.
+- **Request Body Example** (JSON format with comments indicating required/optional fields and constraints):
   ```jsonc
   {
-    "id":         123,                          // Optional: Positive integer, specific task ID; if provided, returns a single task
-    "author_id":  456,                          // Optional: Positive integer, ID of the task author
-    "project_id": 124,                          // Optional: Positive integer, ID of the project
-    "title":      "Report",                     // Optional: String, minimum length of 1 character; partial match may be supported
-    "completed":  false                         // Optional: Boolean, filter by completion status
+    "id":         123,                  // Optional: Integer, specific task ID to retrieve
+    "author_id":  456,                  // Optional: Integer, ID of the task author
+    "project_id": 789,                  // Optional: Integer, ID of the associated project
+    "title":      "Search Term",        // Optional: String, partial match for task title
+    "completed":  false                  // Optional: Boolean, filter by completion status
   }
   ```
 - **HTTP Responses**:
-  | Code | Name          | Description |
-  |------|---------------|-------------|
-  | 200  | OK            | Tasks matching the search criteria were returned. |
-  | 404  | Not Found     | No tasks found matching the criteria, e.g., specific ID not found. |
-  | 400  | Bad Request   | Invalid input in the search criteria. |
+  | Code | Name     | Description |
+  |------|----------|-------------|
+  | 200  | OK       | Tasks successfully retrieved |
+  | 400  | Bad Request | Invalid search criteria |
+  | 404  | Not Found | Specified task ID not found |
 
-### 5. Add an Assignee to a Task
-- **Description**: This endpoint adds a member as an assignee to an existing task.
+### 5. Add Assignee
+- **Description**: Adds a member as an assignee to an existing task.
 - **Authentication**: Requires the user to be logged in and have a household selected.
 - **HTTP Method and Path**:
   ```http
-  POST /task/{task_id}/assignees
+  POST /task/{task_id}/assignees/
   ```
-- **Request Body Example**: The request body contains the member ID to add.
+- **Request Body Example** (JSON format with comments indicating required/optional fields and constraints):
   ```jsonc
   {
-    "member_id": 789                           // Required: Positive integer, ID of the member to assign
+    "member_id": 123                     // Required: Integer, ID of the member to add; must belong to the household
   }
   ```
 - **HTTP Responses**:
-  | Code | Name          | Description |
-  |------|---------------|-------------|
-  | 201  | Created       | Assignee was successfully added. |
-  | 400  | Bad Request   | Invalid member ID or member is already an assignee. |
-  | 403  | Forbidden     | User is not the task's author and cannot add assignees. |
-  | 404  | Not Found     | Task does not exist or is not in the user's household. |
+  | Code | Name     | Description |
+  |------|----------|-------------|
+  | 201  | Created  | Assignee successfully added |
+  | 400  | Bad Request | Invalid member ID or member already assigned |
+  | 403  | Forbidden | User not the task author or not authorized |
+  | 404  | Not Found | Task not found or not in user's household |
 
-### 6. Remove an Assignee from a Task
-- **Description**: This endpoint removes a member from the assignees of an existing task.
+### 6. Remove Assignee
+- **Description**: Removes a member from the assignees of an existing task.
 - **Authentication**: Requires the user to be logged in and have a household selected.
 - **HTTP Method and Path**:
   ```http
-  DELETE /task/{task_id}/assignees/{member_id}
+  DELETE /task/{task_id}/assignees/{member_id}/
   ```
-- **Request Body Example**: No request body is needed, as the member ID is part of the path.
+- **Request Body**: No request body is needed for this endpoint.
 - **HTTP Responses**:
-  | Code | Name          | Description |
-  |------|---------------|-------------|
-  | 204  | No Content    | Assignee was successfully removed. |
-  | 400  | Bad Request   | Member is not an assignee of the task. |
-  | 403  | Forbidden     | User is not the task's author and cannot remove assignees. |
-  | 404  | Not Found     | Task or member does not exist. |
+  | Code | Name     | Description |
+  |------|----------|-------------|
+  | 204  | No Content | Assignee successfully removed |
+  | 400  | Bad Request | Member not assigned to the task |
+  | 403  | Forbidden | User not the task author or not authorized |
+  | 404  | Not Found | Task or member not found |
 
-### 7. Add a List to a Task
-- **Description**: This endpoint associates a list with an existing task.
+### 7. Add List
+- **Description**: Associates a list with an existing task.
 - **Authentication**: Requires the user to be logged in and have a household selected.
 - **HTTP Method and Path**:
   ```http
-  POST /task/{task_id}/lists
+  POST /task/{task_id}/lists/
   ```
-- **Request Body Example**: The request body contains the list ID to add.
+- **Request Body Example** (JSON format with comments indicating required/optional fields and constraints):
   ```jsonc
   {
-    "list_id": 101                             // Required: Positive integer, ID of the list to associate
+    "list_id": 123                       // Required: Integer, ID of the list to add; must belong to the household
   }
   ```
 - **HTTP Responses**:
-  | Code | Name          | Description |
-  |------|---------------|-------------|
-  | 201  | Created       | List was successfully added to the task. |
-  | 400  | Bad Request   | Invalid list ID or list is already associated. |
-  | 403  | Forbidden     | User is not the task's author and cannot add lists. |
-  | 404  | Not Found     | Task does not exist or is not in the user's household. |
+  | Code | Name     | Description |
+  |------|----------|-------------|
+  | 201  | Created  | List successfully added |
+  | 400  | Bad Request | Invalid list ID or list already associated |
+  | 403  | Forbidden | User not the task author or not authorized |
+  | 404  | Not Found | Task or list not found |
 
-### 8. Remove a List from a Task
-- **Description**: This endpoint disassociates a list from an existing task.
+### 8. Remove List
+- **Description**: Disassociates a list from an existing task.
 - **Authentication**: Requires the user to be logged in and have a household selected.
 - **HTTP Method and Path**:
   ```http
-  DELETE /task/{task_id}/lists/{list_id}
+  DELETE /task/{task_id}/lists/{list_id}/
   ```
-- **Request Body Example**: No request body is needed, as the list ID is part of the path.
+- **Request Body**: No request body is needed for this endpoint.
 - **HTTP Responses**:
-  | Code | Name          | Description |
-  |------|---------------|-------------|
-  | 204  | No Content    | List was successfully removed from the task. |
-  | 400  | Bad Request   | List is not associated with the task. |
-  | 403  | Forbidden     | User is not the task's author and cannot remove lists. |
-  | 404  | Not Found     | Task or list does not exist. |
+  | Code | Name     | Description |
+  |------|----------|-------------|
+  | 204  | No Content | List successfully removed |
+  | 400  | Bad Request | List not associated with the task |
+  | 403  | Forbidden | User not the task author or not authorized |
+  | 404  | Not Found | Task or list not found |
 
 ## Error Handling
-When using the Tasks API, common errors may occur due to invalid input, authorization issues, or resource conflicts. Here are some typical errors and troubleshooting steps:
-- **400 Bad Request**: This often results from invalid data, such as non-existent IDs or incorrect formats. Ensure all IDs are valid positive integers and dates are in ISO 8601 format. Check the response detail for specific issues.
-- **403 Forbidden**: Indicates the user lacks permission, typically because they are not the task's author. Verify that the authenticated user created the task or has appropriate access.
-- **404 Not Found**: Occurs when a task, member, or list does not exist in the household. Confirm that the IDs are correct and belong to the current household.
-- **General Troubleshooting**: Always include a household in your session before making requests. If errors persist, review the request body for optional fields and ensure they align with the schema constraints.
+When using the Tasks API, common errors may occur due to invalid input, authorization issues, or resource not found. Here are some typical scenarios and troubleshooting steps:
+- **400 Bad Request**: This indicates invalid data in the request, such as incorrect IDs or missing required fields. Check the request body for accuracy and ensure all IDs (e.g., project, member) belong to the user's household. Validate data types and formats, like using ISO 8601 for dates.
+- **403 Forbidden**: This means the user lacks permission, often because they are not the task author. Ensure the user is authenticated and authorized to perform the action, and verify household selection.
+- **404 Not Found**: This occurs when a resource (e.g., task, member) does not exist or is not accessible in the user's household. Confirm that the IDs provided are correct and that the resource is part of the current household.
+- **General Troubleshooting**: Always include proper authentication headers. If errors persist, review API responses for detailed error messages and ensure the household context is set correctly in the session.
 
 ## Tips and Tricks
-- Use the search endpoint with filters to efficiently retrieve specific tasks, reducing the need for multiple requests.
-- When creating or updating tasks, leverage optional fields like `recurrence_unit` and `complexity` to add detailed information without overcomplicating the request.
-- For managing assignees and lists, use the dedicated add/remove endpoints to avoid overwriting existing associations when possible.
-- Always handle responses gracefully in your application, checking for success codes and parsing error details for user-friendly messages.
-- Test with minimal required fields first to understand baseline behavior, then add optional attributes for more complex use cases.
+- Use the search endpoint for efficient filtering of tasks based on criteria like title or completion status to reduce the need for multiple requests.
+- When creating or updating tasks, provide only the necessary fields to keep requests concise, as the API supports optional parameters.
+- Validate all IDs (e.g., project, member, list) before sending requests to minimize 400 errors, by first retrieving available resources if needed.
+- For bulk operations, consider using the update endpoint with arrays for assignees or lists to modify multiple relationships in one call.
+- Monitor response codes closely; a 201 or 204 status confirms successful creation or deletion, helping to handle asynchronous workflows effectively.
