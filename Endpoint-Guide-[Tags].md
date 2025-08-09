@@ -2,108 +2,115 @@
 - [Recent Changes](#recent-changes)
 - [Overview](#overview)
 - [Endpoints](#endpoints)
-  - [1. Add a tag to an entity](#add-a-tag-to-an-entity)
-  - [2. Remove a tag from an entity](#remove-a-tag-from-an-entity)
-  - [3. Add a tag to a list item](#add-a-tag-to-a-list-item)
-  - [4. Remove a tag from a list item](#remove-a-tag-from-a-list-item)
+  - [1. Add Tag to General Entity](#1-add-tag-to-general-entity)
+  - [2. Remove Tag from General Entity](#2-remove-tag-from-general-entity)
+  - [3. Add Tag to List Item](#3-add-tag-to-list-item)
+  - [4. Remove Tag from List Item](#4-remove-tag-from-list-item)
 - [Error Handling](#error-handling)
 - [Tips and Tricks](#tips-and-tricks)
 
 ## Recent Changes
-This section summarizes key changes to the Tags API based on the last three commits affecting related files, presented in reverse chronological order. Changes are described in terms of their impact on API usage, with breaking changes explicitly marked.
+This section summarizes key changes to the Tags API based on the last three commits that modified the relevant API and schema files. Changes are presented in reverse chronological order, focusing on aspects that may affect API usage.
 
-- **August 08, 2025**:
-  - Updated CORS configuration and cookie security settings in the main API. This may require frontend adjustments for handling cross-origin requests and secure cookies in production environments, but it does not directly affect Tags endpoints.
 - **August 03, 2025**:
-  - **Breaking Change:** Modified the delete tag endpoints to include a trailing slash (e.g., changed from `/entity_type/entity_id/tags/tag_id` to `/entity_type/entity_id/tags/tag_id/`). Clients must update their API calls to include the trailing slash to avoid 404 errors.
-  - Minor documentation updates in the Tag model; no functional changes or impact on API usage.
+  - Added trailing slashes to delete endpoint paths. **Breaking Change:** Clients must update their requests to include the trailing slash, as the previous paths without slashes will no longer work.
+- **July 11, 2025**:
+  - Minor documentation updates in the add tag function, with no changes to API behavior or schemas.
 
 ## Overview
-The Tags API allows users to add and remove tags from various entities in the system, such as reminders, tasks, lists, and events. Tags help organize and categorize data, making it easier to filter and manage items within a household. This endpoint guide focuses on practical usage for adding and removing tags.
+The Tags endpoint allows users to manage tags for various entities in the Neatly backend API. Tags are used to categorize and label items such as reminders, tasks, lists, events, and list items, enabling better organization and filtering of data. This feature helps users quickly identify and group related content, improving efficiency in managing household activities.
 
 For authentication details, refer to the [Security Guide](Endpoint-Guide-[Security]).
 
 ## Endpoints
-This section details the available endpoints for managing tags. All endpoints require proper authentication and are designed for use within a household context.
+This section details the available endpoints for interacting with tags. All endpoints require proper authentication to ensure data security and context within a household.
 
-### 1. Add a tag to an entity
-- **Description**: Adds a new tag or associates an existing tag with a specified entity type and ID. Supported entity types include "reminders", "tasks", "lists", and "events".
+### 1. Add Tag to General Entity
+- **Description**: Adds a new tag or associates an existing tag with a general entity (e.g., reminders, tasks, lists, events) based on the entity type and ID.
 - **Authentication**: Requires the user to be logged in and have a household selected.
-- **HTTP method and path**:
+- **HTTP Method and Path**:
   ```http
   POST /{entity_type}/{entity_id}/tags/
   ```
-- **Request body example** (JSON format with comments):
+  Where `entity_type` can be "reminders", "tasks", "lists", or "events", and `entity_id` is the ID of the specific entity.
+- **Request Body Example** (JSON format with comments):
   ```jsonc
   {
-    "name": "work_related"  // Required: The name of the tag to add. Must be a non-empty string.
+    "name": "work_related"  // Required: The name of the tag to add or associate. Must be a non-empty string.
   }
   ```
-- **HTTP responses**:
+- **HTTP Responses**:
   | Code | Name          | Description |
   |------|---------------|-------------|
-  | 201  | Created       | Tag successfully added to the entity. |
-  | 400  | Bad Request   | Invalid request, such as an empty tag name or tag already associated with the entity. |
-  | 404  | Not Found     | The specified entity type or ID was not found. |
+  | 201  | Created       | Tag was successfully added or associated with the entity. |
+  | 400  | Bad Request   | Invalid request, such as an empty tag name or tag already associated. |
+  | 404  | Not Found     | The specified entity was not found. |
+  | 401  | Unauthorized  | Authentication failed or user is not logged in. |
 
-### 2. Remove a tag from an entity
-- **Description**: Removes a specified tag from an entity and deletes the tag if it is no longer associated with any other entities. Supported entity types include "reminders", "tasks", "lists", and "events".
+### 2. Remove Tag from General Entity
+- **Description**: Removes a tag from a general entity (e.g., reminders, tasks, lists, events) and deletes the tag if it has no other associations.
 - **Authentication**: Requires the user to be logged in and have a household selected.
-- **HTTP method and path**:
+- **HTTP Method and Path**:
   ```http
   DELETE /{entity_type}/{entity_id}/tags/{tag_id}/
   ```
-- **Request body**: No request body is needed, as the tag ID is provided in the path.
-- **HTTP responses**:
+  Where `entity_type` can be "reminders", "tasks", "lists", or "events", `entity_id` is the ID of the specific entity, and `tag_id` is the ID of the tag to remove.
+- **Request Body Example**: No request body is needed, as the tag ID is specified in the path.
+- **HTTP Responses**:
   | Code | Name          | Description |
   |------|---------------|-------------|
-  | 204  | No Content    | Tag successfully removed from the entity. |
+  | 204  | No Content    | Tag was successfully removed. |
   | 404  | Not Found     | The tag or entity was not found, or the tag is not associated with the entity. |
+  | 401  | Unauthorized  | Authentication failed or user is not logged in. |
 
-### 3. Add a tag to a list item
-- **Description**: Adds a new tag or associates an existing tag with a specific list item, ensuring the item belongs to the specified list.
+### 3. Add Tag to List Item
+- **Description**: Adds a new tag or associates an existing tag with a specific list item, ensuring it belongs to the specified list and household.
 - **Authentication**: Requires the user to be logged in and have a household selected.
-- **HTTP method and path**:
+- **HTTP Method and Path**:
   ```http
   POST /lists/{list_id}/items/{item_id}/tags/
   ```
-- **Request body example** (JSON format with comments):
+  Where `list_id` is the ID of the list, and `item_id` is the ID of the list item.
+- **Request Body Example** (JSON format with comments):
   ```jsonc
   {
-    "name": "urgent"  // Required: The name of the tag to add. Must be a non-empty string.
+    "name": "urgent"  // Required: The name of the tag to add or associate. Must be a non-empty string.
   }
   ```
-- **HTTP responses**:
+- **HTTP Responses**:
   | Code | Name          | Description |
   |------|---------------|-------------|
-  | 201  | Created       | Tag successfully added to the list item. |
-  | 400  | Bad Request   | Invalid request, such as an empty tag name or tag already associated with the list item. |
-  | 404  | Not Found     | The list or list item was not found. |
+  | 201  | Created       | Tag was successfully added or associated with the list item. |
+  | 400  | Bad Request   | Invalid request, such as an empty tag name or tag already associated. |
+  | 404  | Not Found     | The list item was not found. |
+  | 401  | Unauthorized  | Authentication failed or user is not logged in. |
 
-### 4. Remove a tag from a list item
-- **Description**: Removes a specified tag from a list item and deletes the tag if it is no longer associated with any other entities.
+### 4. Remove Tag from List Item
+- **Description**: Removes a tag from a specific list item and deletes the tag if it has no other associations.
 - **Authentication**: Requires the user to be logged in and have a household selected.
-- **HTTP method and path**:
+- **HTTP Method and Path**:
   ```http
   DELETE /lists/{list_id}/items/{item_id}/tags/{tag_id}/
   ```
-- **Request body**: No request body is needed, as the tag ID is provided in the path.
-- **HTTP responses**:
+  Where `list_id` is the ID of the list, `item_id` is the ID of the list item, and `tag_id` is the ID of the tag to remove.
+- **Request Body Example**: No request body is needed, as the tag ID is specified in the path.
+- **HTTP Responses**:
   | Code | Name          | Description |
   |------|---------------|-------------|
-  | 204  | No Content    | Tag successfully removed from the list item. |
+  | 204  | No Content    | Tag was successfully removed. |
   | 404  | Not Found     | The tag, list, or list item was not found, or the tag is not associated with the list item. |
+  | 401  | Unauthorized  | Authentication failed or user is not logged in. |
 
 ## Error Handling
-When using the Tags API, common errors may occur due to invalid inputs or missing resources. Here are some typical issues and troubleshooting steps:
-- **404 Not Found**: This error occurs if the entity or tag does not exist. Ensure the entity ID, tag ID, and entity type are correct and belong to the user's current household. Verify household selection before making requests.
-- **400 Bad Request**: This can happen if the tag name is empty or if the tag is already associated with the entity. Always provide a valid, non-empty tag name and check for existing associations before adding a tag.
-- **Authentication Errors**: If authentication fails, ensure the user is logged in and has a household selected. Refer to the [Security Guide](Endpoint-Guide-[Security]) for details on handling authentication issues.
-- **General Troubleshooting**: For consistent errors, confirm that API paths include any required trailing slashes (e.g., for delete operations). Test requests with tools like curl or Postman to isolate issues.
+When using the Tags endpoints, users may encounter various errors. Here are common issues and troubleshooting steps:
+- **404 Not Found**: This occurs if the specified entity or tag does not exist. Ensure the entity ID and type are correct, and verify that the entity belongs to the user's current household.
+- **400 Bad Request**: Typically caused by invalid input, such as an empty tag name. Always provide a non-empty string for the tag name in requests, and check for any constraints in the request body.
+- **401 Unauthorized**: Indicates authentication issues. Confirm that the user is logged in and has a household selected; refer to the Security Guide for authentication troubleshooting.
+- **General Network Errors**: If requests fail due to connectivity, check the API base URL and ensure the client is handling redirects or trailing slashes correctly in paths.
 
 ## Tips and Tricks
-- Use descriptive tag names to improve organization, such as "urgent" or "personal", to facilitate easy filtering in the frontend.
-- Before adding a tag, check if it already exists to avoid unnecessary requests and potential 400 errors.
-- Leverage the generic endpoints for efficiency when working with multiple entity types, reducing the need for specific paths.
-- When removing tags, note that the tag may be deleted if no longer in use, which helps keep the system clean but could affect other entities—always verify tag associations first.
-- For bulk operations, consider scripting or using frontend tools to handle multiple tag additions or removals efficiently.
+- Use descriptive and consistent tag names to improve organization and avoid duplicates.
+- Before adding a tag, consider checking if it already exists by querying other endpoints or reviewing household data to prevent unnecessary creations.
+- Leverage the entity type parameter in general endpoints to handle multiple entity types efficiently in a single client implementation.
+- When removing tags, note that the tag may be deleted if not associated with other entities, which can help clean up unused tags automatically.
+- Test endpoints with valid household context to avoid authentication errors during development.

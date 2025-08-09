@@ -1,5 +1,4 @@
 ## Table of Contents
-
 - [Recent Changes](#recent-changes)
 - [Overview](#overview)
 - [Endpoints](#endpoints)
@@ -16,90 +15,88 @@
 - [Tips and Tricks](#tips-and-tricks)
 
 ## Recent Changes
+This section summarizes key changes to the Lists API based on the last three commits that affected the API and related schemas. Changes are presented in reverse chronological order, focusing on how they impact API usage.
 
-This section summarizes the key changes to the Lists API based on the last three commits that affected the API and related schemas. Changes are listed in reverse chronological order, focusing on how they impact API usage.
+- **August 9, 2025**:
+  - Added automatic sort order handling when creating new list items in manual sort mode, improving user experience for custom ordering.
+  - Enhanced the search for list items to apply sorting based on list settings, ensuring consistent results.
+  - **Breaking Change:** Added a new `sort_ascending` field to list schemas; users must update their requests and responses to handle this optional boolean field, which affects sorting behavior.
 
-- **August 09, 2025**:
-  - Added support for ascending and descending sort orders in list and item operations, including new optional parameters in request bodies.
-  - **Breaking Change:** Updated schemas for list creation, update, and response to include a `sort_ascending` field, which may require adjustments to requests and handling of responses.
-  - Improved automatic sort order handling when creating new list items based on list settings.
-  
-- **August 08, 2025**:
-  - Added new endpoints for manually sorting list items and searching list items with filtering and sorting capabilities.
-  
-- **August 03, 2025**:
-  - **Breaking Change:** Modified endpoint paths to consistently include trailing slashes (e.g., `/list/{list_id}/`), requiring updates to all API calls that reference these paths.
+- **August 8, 2025**:
+  - Added a new endpoint for sorting list items, allowing users to specify a custom order for items in a list.
+  - Added a new endpoint for searching list items, enabling filtered queries within a specific list.
+
+- **August 3, 2025**:
+  - **Breaking Change:** Updated endpoint paths to consistently include trailing slashes (e.g., changed from `/list/{list_id}` to `/list/{list_id}/`); users must update their API calls to use the new paths to avoid errors.
 
 ## Overview
+The Lists API allows users to manage shared lists and their items within a household, facilitating collaboration for tasks like shopping or planning. It provides endpoints for creating, updating, deleting, and searching lists and items, with features like custom sorting to enhance organization and efficiency.
 
-The Lists API enables users to create, manage, and organize custom lists and their items within a household context. This feature is useful for tasks such as shopping lists, to-do items, or any grouped collections, promoting better organization and collaboration. For details on authentication, refer to the [Security Guide](Endpoint-Guide-[Security]).
+For authentication details, refer to the [Security Guide](Endpoint-Guide-[Security]). All endpoints require proper authentication to ensure data security.
 
 ## Endpoints
-
-This section details the available endpoints for interacting with lists and list items. Each endpoint is designed for standard HTTP usage, with requirements for authentication, request formats, and expected responses.
+This section details the available endpoints for interacting with lists and list items. Each endpoint is listed with its purpose, authentication requirements, HTTP method and path, request body example (if applicable), and a table of possible HTTP responses.
 
 ### 1. Create a List
-
-- **Description**: This endpoint allows users to create a new list associated with their household.
+- **Description**: Creates a new list associated with the user's household. The list includes details like title and optional settings for privacy and sorting.
 - **Authentication**: Requires the user to be logged in and have a household selected.
 - **HTTP Method and Path**:
   ```http
   POST /list
   ```
-- **Request Body Example** (JSONC format, required for creating a list):
+- **Request Body Example**: A JSON payload is required. The example below shows all possible attributes with comments indicating if they are required or optional and any constraints.
   ```jsonc
   {
-    "title":            "Shopping List",          // Required: String, minimum length 1
-    "private":          false,                    // Optional: Boolean, defaults to false
-    "item_sort_order":  "ALPHABETICAL",           // Optional: Enum string, defaults to "ALPHABETICAL"
-    "insert_new_items": "TOP",                    // Optional: Enum string, defaults to "TOP"
-    "description":      "List for weekly shopping",// Optional: String, minimum length 1
-    "passcode":         null,                     // Optional: String, minimum length 1 (for private lists)
-    "categories":       ["Food", "Household"],    // Optional: Array of strings
-    "sort_ascending":   true                      // Optional: Boolean, defaults to true
+    "title":            "Shopping List",       // Required: The title of the list, must be a non-empty string
+    "private":          false,                 // Optional: Whether the list is private, default is false
+    "item_sort_order":  "ALPHABETICAL",        // Optional: Sort order for items (e.g., "MANUAL", "ALPHABETICAL", "DATE_ADDED"), default is "ALPHABETICAL"
+    "insert_new_items": "TOP",                 // Optional: Position for inserting new items (e.g., "TOP", "BOTTOM"), default is "TOP"
+    "description":      "List for groceries",  // Optional: Description of the list, must be a non-empty string if provided
+    "passcode":         null,                  // Optional: Passcode for private lists, must be a non-empty string if provided
+    "categories":       ["Food", "Drinks"],    // Optional: List of categories for items, must be an array of non-empty strings
+    "sort_ascending":   true                   // Optional: Whether sorting is ascending, default is true
   }
   ```
 - **HTTP Responses**:
   | Code | Name          | Description |
   |------|---------------|-------------|
-  | 201  | Created       | The list was successfully created. |
-  | 400  | Bad Request   | Invalid input data, such as missing required fields or incorrect types. |
-  | 403  | Forbidden     | The user is not authorized to perform this action. |
-  | 500  | Internal Server Error | An unexpected server error occurred. |
+  | 201  | Created       | List was successfully created |
+  | 400  | Bad Request   | Invalid input data provided |
+  | 403  | Forbidden     | Not authorized to create a list |
+  | 404  | Not Found     | Household not found or not selected |
+  | 500  | Internal Server Error | An unexpected server error occurred |
 
 ### 2. Update a List
-
-- **Description**: This endpoint allows users to update an existing list's details, such as its title or privacy settings.
+- **Description**: Updates an existing list's details, such as title or sorting options. Only provided fields are changed.
 - **Authentication**: Requires the user to be logged in and have a household selected.
 - **HTTP Method and Path**:
   ```http
   PUT /list/{list_id}
   ```
-- **Request Body Example** (JSONC format, optional fields for partial updates):
+- **Request Body Example**: A JSON payload is required, but all fields are optional for partial updates.
   ```jsonc
   {
-    "title":            "Updated Shopping List",  // Optional: String, minimum length 1
-    "private":          true,                     // Optional: Boolean
-    "item_sort_order":  "MANUAL",                 // Optional: Enum string
-    "insert_new_items": "BOTTOM",                 // Optional: Enum string
-    "description":      "Revised description",    // Optional: String, minimum length 1
-    "passcode":         "newpass",                // Optional: String, minimum length 1
-    "categories":       ["Food"],                 // Optional: Array of strings
-    "sort_ascending":   false                     // Optional: Boolean
+    "title":            "Updated Shopping List", // Optional: The title of the list, must be a non-empty string if provided
+    "private":          true,                    // Optional: Whether the list is private
+    "item_sort_order":  "MANUAL",                // Optional: Sort order for items (e.g., "MANUAL", "ALPHABETICAL", "DATE_ADDED")
+    "insert_new_items": "BOTTOM",                // Optional: Position for inserting new items (e.g., "TOP", "BOTTOM")
+    "description":      "Updated description",   // Optional: Description of the list, must be a non-empty string if provided
+    "passcode":         "secret",                // Optional: Passcode for private lists, must be a non-empty string if provided
+    "categories":       ["Food"],                // Optional: List of categories for items, must be an array of non-empty strings
+    "sort_ascending":   false                    // Optional: Whether sorting is ascending
   }
   ```
 - **HTTP Responses**:
   | Code | Name          | Description |
   |------|---------------|-------------|
-  | 200  | OK            | The list was successfully updated. |
-  | 400  | Bad Request   | Invalid input data. |
-  | 403  | Forbidden     | The user is not the author of the list. |
-  | 404  | Not Found     | The specified list does not exist or is not accessible. |
-  | 500  | Internal Server Error | An unexpected server error occurred. |
+  | 200  | OK            | List was successfully updated |
+  | 400  | Bad Request   | Invalid input data provided |
+  | 403  | Forbidden     | Not authorized to update the list |
+  | 404  | Not Found     | List not found or not in the user's household |
+  | 500  | Internal Server Error | An unexpected server error occurred |
 
 ### 3. Delete a List
-
-- **Description**: This endpoint allows users to permanently delete a list.
+- **Description**: Permanently deletes a list from the system. This action is restricted to the list's author.
 - **Authentication**: Requires the user to be logged in and have a household selected.
 - **HTTP Method and Path**:
   ```http
@@ -109,141 +106,139 @@ This section details the available endpoints for interacting with lists and list
 - **HTTP Responses**:
   | Code | Name          | Description |
   |------|---------------|-------------|
-  | 204  | No Content    | The list was successfully deleted. |
-  | 403  | Forbidden     | The user is not the author of the list. |
-  | 404  | Not Found     | The specified list does not exist or is not accessible. |
-  | 500  | Internal Server Error | An unexpected server error occurred. |
+  | 204  | No Content    | List was successfully deleted |
+  | 403  | Forbidden     | Not authorized to delete the list |
+  | 404  | Not Found     | List not found or not in the user's household |
+  | 500  | Internal Server Error | An unexpected server error occurred |
 
 ### 4. Search for Lists
-
-- **Description**: This endpoint allows users to search for lists within their household based on various filters.
+- **Description**: Searches for lists within the user's household based on provided filters. Returns all lists if no filters are specified.
 - **Authentication**: Requires the user to be logged in and have a household selected.
 - **HTTP Method and Path**:
   ```http
   POST /list/search
   ```
-- **Request Body Example** (JSONC format, all fields optional):
+- **Request Body Example**: A JSON payload is required, but all fields are optional.
   ```jsonc
   {
-    "id":        123,                            // Optional: Positive integer, filters by specific list ID
-    "title":     "Shopping",                     // Optional: String, minimum length 1
-    "private":   true,                           // Optional: Boolean
-    "author_id": 456                              // Optional: Positive integer
+    "id":        123,          // Optional: The ID of a specific list to retrieve
+    "title":     "Shopping",   // Optional: Filter by list title, must be a non-empty string
+    "private":   true,         // Optional: Filter by privacy status
+    "author_id": 456           // Optional: Filter by the ID of the list author
   }
   ```
 - **HTTP Responses**:
   | Code | Name          | Description |
   |------|---------------|-------------|
-  | 200  | OK            | A list of matching lists is returned. If no filters are provided, all lists in the household are returned. |
-  | 400  | Bad Request   | Invalid input data. |
-  | 404  | Not Found     | No lists match the search criteria, especially if filtering by ID. |
-  | 500  | Internal Server Error | An unexpected server error occurred. |
+  | 200  | OK            | Lists matching the search criteria were returned |
+  | 400  | Bad Request   | Invalid search criteria provided |
+  | 403  | Forbidden     | Not authorized to perform the search |
+  | 404  | Not Found     | No lists found matching the criteria |
+  | 500  | Internal Server Error | An unexpected server error occurred |
 
 ### 5. Create a List Item
-
-- **Description**: This endpoint allows users to add a new item to a specific list.
+- **Description**: Adds a new item to a specific list. The item includes details like name and optional attributes.
 - **Authentication**: Requires the user to be logged in and have a household selected.
 - **HTTP Method and Path**:
   ```http
   POST /list/{list_id}/items
   ```
-- **Request Body Example** (JSONC format, required for creating an item):
+- **Request Body Example**: A JSON payload is required. The example below shows all possible attributes based on the schema.
   ```jsonc
   {
-    "name":      "Milk",                         // Required: String, minimum length 1
-    "quantity":  2,                              // Optional: Integer or string, represents item quantity
-    "checked":   false,                          // Optional: Boolean, indicates if the item is completed
-    "notes":     "Low-fat milk",                 // Optional: String
-    "category":  "Food"                          // Optional: String, must match a category in the list if defined
+    "name":       "Milk",          // Required: The name of the list item, must be a non-empty string
+    "quantity":   2,               // Optional: The quantity of the item, typically a number
+    "checked":    false,           // Optional: Whether the item is checked off, default is false
+    "notes":      "Low-fat milk",  // Optional: Additional notes for the item, must be a non-empty string if provided
+    "due_date":   "2025-09-01T00:00:00Z", // Optional: Due date for the item, must be a valid ISO 8601 datetime string
+    "category":   "Food"           // Optional: Category of the item, must be a non-empty string if provided
   }
   ```
 - **HTTP Responses**:
   | Code | Name          | Description |
   |------|---------------|-------------|
-  | 201  | Created       | The list item was successfully created. |
-  | 400  | Bad Request   | Invalid input data or sort order conflicts. |
-  | 403  | Forbidden     | The user is not the author of the list. |
-  | 404  | Not Found     | The specified list does not exist or is not accessible. |
-  | 500  | Internal Server Error | An unexpected server error occurred. |
+  | 201  | Created       | List item was successfully created |
+  | 400  | Bad Request   | Invalid input data provided |
+  | 403  | Forbidden     | Not authorized to add items to the list |
+  | 404  | Not Found     | List not found or not in the user's household |
+  | 500  | Internal Server Error | An unexpected server error occurred |
 
 ### 6. Sort List Items
-
-- **Description**: This endpoint allows users to manually set the sort order of items within a list by providing a sequence of item IDs.
+- **Description**: Updates the custom sort order of items within a specific list by providing a list of item IDs in the desired order.
 - **Authentication**: Requires the user to be logged in and have a household selected.
 - **HTTP Method and Path**:
   ```http
   PUT /list/{list_id}/items/sort
   ```
-- **Request Body Example** (JSONC format, required for sorting):
+- **Request Body Example**: A JSON payload is required with a list of item IDs.
   ```jsonc
   {
-    "item_ids":  [101, 102, 103]                 // Required: Array of positive integers, representing item IDs in desired order
+    "item_ids": [101, 102, 103] // Required: Array of item IDs in the desired sort order
   }
   ```
 - **HTTP Responses**:
   | Code | Name          | Description |
   |------|---------------|-------------|
-  | 204  | No Content    | The sort order was successfully updated. |
-  | 400  | Bad Request   | The provided item IDs do not match the list's items. |
-  | 403  | Forbidden     | The user is not the author of the list. |
-  | 404  | Not Found     | The specified list does not exist or is not accessible. |
-  | 500  | Internal Server Error | An unexpected server error occurred. |
+  | 204  | No Content    | Sort order was successfully updated |
+  | 400  | Bad Request   | Invalid item IDs provided or mismatch with list items |
+  | 403  | Forbidden     | Not authorized to sort items in the list |
+  | 404  | Not Found     | List not found or not in the user's household |
+  | 500  | Internal Server Error | An unexpected server error occurred |
 
 ### 7. Search for List Items
-
-- **Description**: This endpoint allows users to search for items within a specific list based on filters, with automatic sorting applied.
+- **Description**: Searches for items within a specific list based on filters. Returns all items if no filters are provided, sorted according to the list's settings.
 - **Authentication**: Requires the user to be logged in and have a household selected.
 - **HTTP Method and Path**:
   ```http
   POST /list/{list_id}/items/search
   ```
-- **Request Body Example** (JSONC format, all fields optional):
+- **Request Body Example**: A JSON payload is required, but all fields are optional.
   ```jsonc
   {
-    "id":       101,                             // Optional: Positive integer, filters by specific item ID
-    "name":     "Milk",                          // Optional: String, minimum length 1
-    "checked":  true,                            // Optional: Boolean
-    "category": "Food"                           // Optional: String
+    "id":       101,          // Optional: The ID of a specific item to retrieve
+    "name":     "Milk",       // Optional: Filter by item name, must be a non-empty string
+    "checked":  true,         // Optional: Filter by checked status
+    "category": "Food"        // Optional: Filter by item category, must be a non-empty string
   }
   ```
 - **HTTP Responses**:
   | Code | Name          | Description |
   |------|---------------|-------------|
-  | 200  | OK            | A list of matching items is returned, sorted according to list settings. |
-  | 400  | Bad Request   | Invalid input data. |
-  | 404  | Not Found     | The specified list or item does not exist. |
-  | 500  | Internal Server Error | An unexpected server error occurred. |
+  | 200  | OK            | List items matching the search criteria were returned |
+  | 400  | Bad Request   | Invalid search criteria provided |
+  | 403  | Forbidden     | Not authorized to search items in the list |
+  | 404  | Not Found     | List or item not found |
+  | 500  | Internal Server Error | An unexpected server error occurred |
 
 ### 8. Update a List Item
-
-- **Description**: This endpoint allows users to update an existing item's details within a list.
+- **Description**: Updates an existing item's details within a specific list. Only provided fields are changed.
 - **Authentication**: Requires the user to be logged in and have a household selected.
 - **HTTP Method and Path**:
   ```http
   PUT /list/{list_id}/items/{item_id}
   ```
-- **Request Body Example** (JSONC format, optional fields for partial updates):
+- **Request Body Example**: A JSON payload is required, but all fields are optional for partial updates.
   ```jsonc
   {
-    "name":      "Updated Milk",                 // Optional: String, minimum length 1
-    "quantity":  3,                              // Optional: Integer or string
-    "checked":   true,                           // Optional: Boolean
-    "notes":     "Whole milk now",               // Optional: String
-    "category":  "Dairy"                         // Optional: String
+    "name":       "Updated Milk",  // Optional: The name of the item, must be a non-empty string if provided
+    "quantity":   3,               // Optional: The quantity of the item
+    "checked":    true,            // Optional: Whether the item is checked off
+    "notes":      "Whole milk",    // Optional: Additional notes, must be a non-empty string if provided
+    "due_date":   "2025-09-15T00:00:00Z", // Optional: Due date, must be a valid ISO 8601 datetime string if provided
+    "category":   "Dairy"          // Optional: Category of the item, must be a non-empty string if provided
   }
   ```
 - **HTTP Responses**:
   | Code | Name          | Description |
   |------|---------------|-------------|
-  | 200  | OK            | The list item was successfully updated. |
-  | 400  | Bad Request   | Invalid input data. |
-  | 403  | Forbidden     | The user is not the author of the list. |
-  | 404  | Not Found     | The specified list or item does not exist. |
-  | 500  | Internal Server Error | An unexpected server error occurred. |
+  | 200  | OK            | List item was successfully updated |
+  | 400  | Bad Request   | Invalid input data provided |
+  | 403  | Forbidden     | Not authorized to update the item |
+  | 404  | Not Found     | List or item not found |
+  | 500  | Internal Server Error | An unexpected server error occurred |
 
 ### 9. Delete a List Item
-
-- **Description**: This endpoint allows users to permanently delete an item from a specific list.
+- **Description**: Permanently deletes an item from a specific list. This action is restricted to the list's author.
 - **Authentication**: Requires the user to be logged in and have a household selected.
 - **HTTP Method and Path**:
   ```http
@@ -253,24 +248,25 @@ This section details the available endpoints for interacting with lists and list
 - **HTTP Responses**:
   | Code | Name          | Description |
   |------|---------------|-------------|
-  | 204  | No Content    | The list item was successfully deleted. |
-  | 403  | Forbidden     | The user is not the author of the list. |
-  | 404  | Not Found     | The specified list or item does not exist. |
-  | 500  | Internal Server Error | An unexpected server error occurred. |
+  | 204  | No Content    | List item was successfully deleted |
+  | 403  | Forbidden     | Not authorized to delete the item |
+  | 404  | Not Found     | List or item not found |
+  | 500  | Internal Server Error | An unexpected server error occurred |
 
 ## Error Handling
+When using the Lists API, common errors may occur due to authentication issues, invalid data, or resource not found. Here are some typical errors and troubleshooting steps:
 
-When using the Lists API, common errors can occur due to authentication issues, invalid data, or resource not found scenarios. Here are some typical errors and troubleshooting steps:
-
-- **403 Forbidden**: This indicates a lack of authorization, often because the user is not the author of the list. Ensure the user is logged in with the correct household selected and has ownership of the resource.
-- **404 Not Found**: This error occurs if the specified list or item ID does not exist or is not accessible within the user's household. Verify the ID is correct and the resource belongs to the current household.
-- **400 Bad Request**: This is triggered by invalid input, such as missing required fields or incorrect data types. Check the request body against the schema examples and ensure all constraints are met.
-- **General Troubleshooting**: Always include proper authentication headers. If errors persist, review the response details for specific messages and test with minimal requests to isolate issues.
+- **403 Forbidden**: This indicates a lack of authorization, such as attempting to modify a list or item not owned by the user. Ensure the user is logged in, has a household selected, and is the author of the resource. Check authentication tokens and household context.
+- **404 Not Found**: Occurs when a list or item does not exist or is not accessible in the user's household. Verify the ID provided in the path and ensure it belongs to the correct household by reviewing household settings or using search endpoints first.
+- **400 Bad Request**: Results from invalid input, such as missing required fields or incorrect data types. Validate the request body against the schema examples and ensure all constraints (e.g., non-empty strings) are met before sending the request.
+- **401 Unauthorized**: May occur if authentication fails; refer to the [Security Guide](Endpoint-Guide-[Security]) for token validation and refresh steps.
+- **500 Internal Server Error**: Indicates a server-side issue. Retry the request after a short delay, and if persistent, report the error with details like the endpoint and input data for further investigation.
 
 ## Tips and Tricks
+To make the most of the Lists API, consider the following best practices:
 
-- Use the search endpoints to efficiently filter and retrieve specific lists or items, reducing the need for multiple API calls.
-- When creating or updating lists, leverage optional fields like `categories` to organize items effectively.
-- For manual sorting of list items, provide item IDs in the exact desired order to avoid errors.
-- Handle partial updates wisely by only including changed fields in the request body to minimize data transfer.
-- Monitor response codes closely; a 204 status often indicates success with no content, so check for it in delete or sort operations.
+- Use the search endpoints for efficient querying of lists and items, especially with filters, to reduce unnecessary data retrieval.
+- When creating or updating lists, leverage sorting options (e.g., "MANUAL" or "ALPHABETICAL") to maintain organized data, and test sort behavior with the `sort_ascending` field.
+- For collaborative scenarios, ensure only authorized users modify lists by checking authorship and household membership before operations.
+- Handle partial updates wisely by including only changed fields in the request body to minimize data transfer and potential errors.
+- When sorting items manually, provide a complete list of item IDs in the correct order to avoid validation errors.

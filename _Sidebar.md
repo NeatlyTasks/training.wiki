@@ -3,39 +3,35 @@
 ![Neatly Logo](https://github.com/NeatlyTasks.png)
 
 <details open>
-<summary><strong>Home</strong></summary>
+<summary><strong>Getting Started</strong></summary>
 
-- [Home](Home)
-</details>
-
-<details open>
-<summary><strong>Setup Guides</strong></summary>
-
-- [Backend Setup](Setup-Guide-[Backend])
-- [Frontend Setup](Setup-Guide-[Frontend])
-</details>
-
-<details open>
-<summary><strong>Endpoint Guides</strong></summary>
-
-- [Event](Endpoint-Guide-[Event])
-- [Households](Endpoint-Guide-[Households])
-- [Lists](Endpoint-Guide-[Lists])
-- [Members](Endpoint-Guide-[Members])
-- [Notes](Endpoint-Guide-[Notes])
-- [Points of Interest](Endpoint-Guide-[Points-of-Interest])
-- [Projects](Endpoint-Guide-[Projects])
-- [Reminders](Endpoint-Guide-[Reminders])
-- [Security](Endpoint-Guide-[Security])
-- [Tags](Endpoint-Guide-[Tags])
-- [Tasks](Endpoint-Guide-[Tasks])
+  - [Home](Home)
+  - [Frontend Setup](Setup-Guide-[Frontend])
+  - [Backend Setup](Setup-Guide-[Backend])
 </details>
 
 <details open>
 <summary><strong>Frontend Guides</strong></summary>
 
-- [Login](Frontend-Guide-[Login])
-- [Member](Frontend-Guide-[Member])
+  - [Login Guide](Frontend-Guide-[Login])
+  - [Member Guide](Frontend-Guide-[Member])
 </details>
 
-July 15, 2025 - 08:10:19
+<details open>
+<summary><strong>API Endpoints</strong></summary>
+
+  - [Tags](Endpoint-Guide-[Tags])
+  - [Feedback](Endpoint-Guide-[Feedback])
+  - [Event](Endpoint-Guide-[Event])
+  - [Tasks](Endpoint-Guide-[Tasks])
+  - [Notes](Endpoint-Guide-[Notes])
+  - [Lists](Endpoint-Guide-[Lists])
+  - [Points of Interest](Endpoint-Guide-[Points-of-Interest])
+  - [Households](Endpoint-Guide-[Households])
+  - [Projects](Endpoint-Guide-[Projects])
+  - [Reminders](Endpoint-Guide-[Reminders])
+  - [Security](Endpoint-Guide-[Security])
+  - [Members](Endpoint-Guide-[Members])
+</details>
+
+August 09, 2025 - 22:06:53

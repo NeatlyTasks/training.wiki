@@ -2,10 +2,10 @@
 - [Recent Changes](#recent-changes)
 - [Overview](#overview)
 - [Endpoints](#endpoints)
-  - [1. Create Project](#1-create-project)
-  - [2. Update Project](#2-update-project)
-  - [3. Delete Project](#3-delete-project)
-  - [4. Search Projects](#4-search-projects)
+  - [1. Create a Project](#1-create-a-project)
+  - [2. Update a Project](#2-update-a-project)
+  - [3. Delete a Project](#3-delete-a-project)
+  - [4. Search for Projects](#4-search-for-projects)
   - [5. Add Participant to Project](#5-add-participant-to-project)
   - [6. Remove Participant from Project](#6-remove-participant-from-project)
   - [7. Add List to Project](#7-add-list-to-project)
@@ -14,224 +14,202 @@
 - [Tips and Tricks](#tips-and-tricks)
 
 ## Recent Changes
-This section summarizes key changes to the Projects API based on the last three commits that modified relevant API and schema files. Changes are presented in reverse chronological order, focusing on impacts to API usage.
+Based on the last 3 commits that modified the Projects API and schema files, the following changes have been made. These summaries focus on user-facing impacts.
 
-- **August 08, 2025**:
-  - Updated CORS origins and secure cookie settings to use environment-specific configurations. This may affect how cross-origin requests are handled, potentially requiring frontend adjustments for authentication.
 - **August 03, 2025**:
-  - **Breaking Change:** Added trailing slashes to all project endpoint paths (e.g., `/projects/{project_id}/`). Clients must update API calls to include the trailing slash to avoid 404 errors.
-  - Minor updates to endpoint documentation for clarity, with no functional changes.
-- **July 11, 2025**:
-  - Minor documentation updates in API endpoints and schemas, including docstring refinements. No changes to functionality or schemas that affect API usage.
+  - **Breaking Change:** Endpoint paths for update, delete, remove participant, and remove list operations now include trailing slashes (e.g., changed from `/projects/{project_id}` to `/projects/{project_id}/`). Update client requests to avoid errors.
+  - Minor updates to documentation for better clarity; no functional changes.
+
+- **July 11, 2025** (commit c260b70):
+  - Minor updates to documentation in the create project endpoint; no changes to functionality or schemas.
+
+- **July 11, 2025** (commit d22a100):
+  - Minor updates to documentation in the create project endpoint; no changes to functionality or schemas.
 
 ## Overview
-The Projects endpoint allows users to manage projects within their household, facilitating collaboration on tasks, events, and shared resources. This feature helps organize group activities, track progress, and assign responsibilities efficiently.
+The Projects endpoint allows users to manage collaborative projects within their household, including creating, updating, searching, and associating related entities like participants, lists, and tags. This feature supports organizing tasks, events, and other activities, promoting better collaboration and productivity.
 
 For authentication details, refer to the [Security Guide](Endpoint-Guide-[Security]).
 
 ## Endpoints
-This section details the available endpoints for interacting with projects. Each endpoint is listed with its purpose, authentication requirements, HTTP method and path, request body example (if applicable), and a table of possible HTTP responses.
 
-### 1. Create Project
-- **Description**: Creates a new project within the user's current household. The project can include initial details like title, description, dates, and associations with participants, lists, and tags.
+### 1. Create a Project
+- **Description**: This endpoint creates a new project in the user's current household. It supports specifying initial details and associations with participants, lists, and tags.
 - **Authentication**: Requires the user to be logged in and have a household selected.
 - **HTTP Method and Path**:
   ```http
   POST /projects
   ```
-- **Request Body Example**: A JSON object with required and optional fields. The example below uses `jsonc` formatting for clarity, with comments aligned for readability.
+- **Request Body Example** (JSON format with all possible attributes):
   ```jsonc
   {
-    "title":        "Team Collaboration Project", // Required: String, minimum length of 1 character
-    "description":  "A project for team planning", // Optional: String, can be null
-    "start_date":   "2025-09-01T00:00:00",         // Optional: ISO 8601 datetime string
-    "end_date":     "2025-12-31T23:59:59",         // Optional: ISO 8601 datetime string
-    "participants": [1, 2],                        // Optional: List of integers, representing member IDs
-    "lists":        [101, 102],                    // Optional: List of integers, representing list IDs
-    "tags":         [201, 202]                     // Optional: List of integers, representing tag IDs
+    "title":       "New Project",          // Required: String, minimum length 1
+    "description": "Optional description", // Optional: String
+    "start_date":  "2023-01-01T00:00:00",  // Optional: ISO 8601 datetime string
+    "end_date":    "2023-12-31T23:59:59",  // Optional: ISO 8601 datetime string
+    "participants": [1, 2],                // Optional: List of integers, representing member IDs
+    "lists":       [3, 4],                 // Optional: List of integers, representing list IDs
+    "tags":        [5, 6]                  // Optional: List of integers, representing tag IDs
   }
   ```
 - **HTTP Responses**:
-  | Code | Name          | Description |
-  |------|---------------|-------------|
-  | 201  | Created       | Project successfully created. |
-  | 400  | Bad Request   | Invalid input, such as non-existent IDs for participants, lists, or tags. |
-  | 401  | Unauthorized  | Authentication failed or missing. |
-  | 403  | Forbidden     | User does not have a household selected. |
-  | 500  | Internal Server Error | Unexpected server error occurred. |
+  | Code | Name      | Description |
+  |------|-----------|-------------|
+  | 201  | Created   | Project was successfully created. |
+  | 400  | Bad Request | Invalid input data, such as non-existent IDs for participants, lists, or tags. |
 
-### 2. Update Project
-- **Description**: Updates an existing project's details. Only the provided fields are modified, supporting partial updates. Only the project author can perform this action.
+### 2. Update a Project
+- **Description**: This endpoint updates an existing project. Only the provided fields are modified, allowing for partial updates. It can change details and associations with participants, lists, and tags.
 - **Authentication**: Requires the user to be logged in and have a household selected.
 - **HTTP Method and Path**:
   ```http
-  PUT /projects/{project_id}
+  PUT /projects/{project_id}/
   ```
-- **Request Body Example**: A JSON object with optional fields for partial updates.
+- **Request Body Example** (JSON format with all possible attributes):
   ```jsonc
   {
-    "title":        "Updated Project Title",       // Optional: String, minimum length of 1 character
-    "description":  "Revised description",         // Optional: String, can be null
-    "start_date":   "2025-09-15T00:00:00",         // Optional: ISO 8601 datetime string
-    "end_date":     "2026-01-31T23:59:59",         // Optional: ISO 8601 datetime string
-    "active":       true,                          // Optional: Boolean, indicates project status
-    "participants": [1, 3],                        // Optional: List of integers, representing member IDs
-    "lists":        [101],                         // Optional: List of integers, representing list IDs
-    "tags":         [201]                          // Optional: List of integers, representing tag IDs
+    "title":        "Updated Title",       // Optional: String, minimum length 1
+    "description":  "Updated description", // Optional: String
+    "start_date":   "2023-01-01T00:00:00", // Optional: ISO 8601 datetime string
+    "end_date":     "2023-12-31T23:59:59", // Optional: ISO 8601 datetime string
+    "active":       true,                  // Optional: Boolean, indicates if the project is active
+    "participants": [1, 2],                // Optional: List of integers, representing member IDs
+    "lists":        [3, 4],                // Optional: List of integers, representing list IDs
+    "tags":         [5, 6]                 // Optional: List of integers, representing tag IDs
   }
   ```
 - **HTTP Responses**:
-  | Code | Name          | Description |
-  |------|---------------|-------------|
-  | 200  | OK            | Project successfully updated. |
-  | 400  | Bad Request   | Invalid input, such as non-existent IDs. |
-  | 401  | Unauthorized  | Authentication failed or missing. |
-  | 403  | Forbidden     | User is not the project author or lacks household access. |
-  | 404  | Not Found     | Project does not exist or is not in the user's household. |
-  | 500  | Internal Server Error | Unexpected server error occurred. |
+  | Code | Name      | Description |
+  |------|-----------|-------------|
+  | 200  | OK        | Project was successfully updated. |
+  | 400  | Bad Request | Invalid input data, such as non-existent IDs for participants, lists, or tags. |
+  | 403  | Forbidden  | User is not authorized to update the project (e.g., not the author). |
+  | 404  | Not Found  | Project does not exist or is not in the user's household. |
 
-### 3. Delete Project
-- **Description**: Permanently deletes a project. Only the project author can perform this action.
+### 3. Delete a Project
+- **Description**: This endpoint permanently deletes a project from the system.
 - **Authentication**: Requires the user to be logged in and have a household selected.
 - **HTTP Method and Path**:
   ```http
-  DELETE /projects/{project_id}
+  DELETE /projects/{project_id}/
   ```
-- **Request Body**: No request body is needed for this endpoint.
+- **Request Body**: No request body is needed, as the project ID is provided in the path.
 - **HTTP Responses**:
-  | Code | Name          | Description |
-  |------|---------------|-------------|
-  | 204  | No Content    | Project successfully deleted. |
-  | 401  | Unauthorized  | Authentication failed or missing. |
-  | 403  | Forbidden     | User is not the project author or lacks household access. |
-  | 404  | Not Found     | Project does not exist or is not in the user's household. |
-  | 500  | Internal Server Error | Unexpected server error occurred. |
+  | Code | Name      | Description |
+  |------|-----------|-------------|
+  | 204  | No Content | Project was successfully deleted. |
+  | 403  | Forbidden  | User is not authorized to delete the project (e.g., not the author). |
+  | 404  | Not Found  | Project does not exist or is not in the user's household. |
 
-### 4. Search Projects
-- **Description**: Searches for projects within the user's household based on provided criteria. If no filters are given, all projects in the household are returned.
+### 4. Search for Projects
+- **Description**: This endpoint searches for projects within the user's household based on provided criteria. If no filters are given, it returns all projects in the household.
 - **Authentication**: Requires the user to be logged in and have a household selected.
 - **HTTP Method and Path**:
   ```http
-  POST /projects/search
+  POST /projects/search/
   ```
-- **Request Body Example**: A JSON object with optional search filters.
+- **Request Body Example** (JSON format with all possible attributes):
   ```jsonc
   {
-    "id":             123,                         // Optional: Integer, exact project ID
-    "title":          "Search Term",               // Optional: String, exact match for title
-    "description":    "Keyword description",       // Optional: String, exact match for description
-    "start_date":     "2025-01-01T00:00:00",       // Optional: ISO 8601 datetime, filters projects starting on or after this date
-    "end_date":       "2025-12-31T23:59:59",       // Optional: ISO 8601 datetime, filters projects ending on or before this date
-    "active":         true,                        // Optional: Boolean, filters by active status
-    "author_id":      456,                         // Optional: Integer, filters by author ID
-    "participant_id": 789,                         // Optional: Integer, filters by participant ID
-    "list_id":        101,                         // Optional: Integer, filters by associated list ID
-    "tag_id":         201                          // Optional: Integer, filters by associated tag ID
+    "id":             1,                   // Optional: Integer, specific project ID to retrieve
+    "title":          "Project Title",     // Optional: String, exact match for title
+    "description":    "Search description", // Optional: String, exact match for description
+    "start_date":     "2023-01-01T00:00:00", // Optional: ISO 8601 datetime string, filters projects starting on or after this date
+    "end_date":       "2023-12-31T23:59:59", // Optional: ISO 8601 datetime string, filters projects ending on or before this date
+    "active":         true,                // Optional: Boolean, filters by active status
+    "author_id":      1,                   // Optional: Integer, filters by author ID
+    "participant_id": 2,                   // Optional: Integer, filters by participant ID
+    "list_id":        3,                   // Optional: Integer, filters by associated list ID
+    "tag_id":         4                    // Optional: Integer, filters by associated tag ID
   }
   ```
 - **HTTP Responses**:
-  | Code | Name          | Description |
-  |------|---------------|-------------|
-  | 200  | OK            | List of projects matching the search criteria. |
-  | 400  | Bad Request   | Invalid search parameters. |
-  | 401  | Unauthorized  | Authentication failed or missing. |
-  | 403  | Forbidden     | User does not have a household selected. |
-  | 404  | Not Found     | Specific project ID not found (if provided). |
-  | 500  | Internal Server Error | Unexpected server error occurred. |
+  | Code | Name      | Description |
+  |------|-----------|-------------|
+  | 200  | OK        | List of projects matching the search criteria. |
+  | 400  | Bad Request | Invalid input data in the search criteria. |
+  | 404  | Not Found  | Specified project ID not found. |
 
 ### 5. Add Participant to Project
-- **Description**: Adds a member as a participant to an existing project within the user's household.
+- **Description**: This endpoint adds a member as a participant to an existing project.
 - **Authentication**: Requires the user to be logged in and have a household selected.
 - **HTTP Method and Path**:
   ```http
-  POST /projects/{project_id}/participants
+  POST /projects/{project_id}/participants/
   ```
-- **Request Body Example**: A JSON object specifying the member ID to add.
+- **Request Body Example** (JSON format):
   ```jsonc
   {
-    "member_id": 123                           // Required: Integer, ID of the member to add
+    "member_id": 1 // Required: Integer, ID of the member to add
   }
   ```
 - **HTTP Responses**:
-  | Code | Name          | Description |
-  |------|---------------|-------------|
-  | 201  | Created       | Participant successfully added. |
-  | 400  | Bad Request   | Member is already a participant or invalid ID. |
-  | 401  | Unauthorized  | Authentication failed or missing. |
-  | 403  | Forbidden     | User lacks household access. |
-  | 404  | Not Found     | Project or member does not exist. |
-  | 500  | Internal Server Error | Unexpected server error occurred. |
+  | Code | Name      | Description |
+  |------|-----------|-------------|
+  | 201  | Created   | Participant was successfully added. |
+  | 400  | Bad Request | Member is already a participant or invalid member ID. |
+  | 404  | Not Found  | Project or member does not exist. |
 
 ### 6. Remove Participant from Project
-- **Description**: Removes a participant from a project within the user's household.
+- **Description**: This endpoint removes a participant from a project.
 - **Authentication**: Requires the user to be logged in and have a household selected.
 - **HTTP Method and Path**:
   ```http
-  DELETE /projects/{project_id}/participants/{participant_id}
+  DELETE /projects/{project_id}/participants/{participant_id}/
   ```
-- **Request Body**: No request body is needed for this endpoint.
+- **Request Body**: No request body is needed, as the project ID and participant ID are provided in the path.
 - **HTTP Responses**:
-  | Code | Name          | Description |
-  |------|---------------|-------------|
-  | 204  | No Content    | Participant successfully removed. |
-  | 400  | Bad Request   | Member is not a participant or invalid ID. |
-  | 401  | Unauthorized  | Authentication failed or missing. |
-  | 403  | Forbidden     | User lacks household access. |
-  | 404  | Not Found     | Project or member does not exist. |
-  | 500  | Internal Server Error | Unexpected server error occurred. |
+  | Code | Name      | Description |
+  |------|-----------|-------------|
+  | 204  | No Content | Participant was successfully removed. |
+  | 400  | Bad Request | Member is not a participant in the project. |
+  | 404  | Not Found  | Project or member does not exist. |
 
 ### 7. Add List to Project
-- **Description**: Associates an existing list with a project within the user's household.
+- **Description**: This endpoint associates an existing list with a project.
 - **Authentication**: Requires the user to be logged in and have a household selected.
 - **HTTP Method and Path**:
   ```http
-  POST /projects/{project_id}/lists
+  POST /projects/{project_id}/lists/
   ```
-- **Request Body Example**: A JSON object specifying the list ID to add.
+- **Request Body Example** (JSON format):
   ```jsonc
   {
-    "list_id": 101                            // Required: Integer, ID of the list to add
+    "list_id": 1 // Required: Integer, ID of the list to add
   }
   ```
 - **HTTP Responses**:
-  | Code | Name          | Description |
-  |------|---------------|-------------|
-  | 201  | Created       | List successfully added to project. |
-  | 400  | Bad Request   | List is already associated or invalid ID. |
-  | 401  | Unauthorized  | Authentication failed or missing. |
-  | 403  | Forbidden     | User lacks household access. |
-  | 404  | Not Found     | Project or list does not exist. |
-  | 500  | Internal Server Error | Unexpected server error occurred. |
+  | Code | Name      | Description |
+  |------|-----------|-------------|
+  | 201  | Created   | List was successfully added to the project. |
+  | 400  | Bad Request | List is already associated with the project or invalid list ID. |
+  | 404  | Not Found  | Project or list does not exist. |
 
 ### 8. Remove List from Project
-- **Description**: Disassociates a list from a project within the user's household.
+- **Description**: This endpoint disassociates a list from a project.
 - **Authentication**: Requires the user to be logged in and have a household selected.
 - **HTTP Method and Path**:
   ```http
-  DELETE /projects/{project_id}/lists/{list_id}
+  DELETE /projects/{project_id}/lists/{list_id}/
   ```
-- **Request Body**: No request body is needed for this endpoint.
+- **Request Body**: No request body is needed, as the project ID and list ID are provided in the path.
 - **HTTP Responses**:
-  | Code | Name          | Description |
-  |------|---------------|-------------|
-  | 204  | No Content    | List successfully removed from project. |
-  | 400  | Bad Request   | List is not associated or invalid ID. |
-  | 401  | Unauthorized  | Authentication failed or missing. |
-  | 403  | Forbidden     | User lacks household access. |
-  | 404  | Not Found     | Project or list does not exist. |
-  | 500  | Internal Server Error | Unexpected server error occurred. |
+  | Code | Name      | Description |
+  |------|-----------|-------------|
+  | 204  | No Content | List was successfully removed from the project. |
+  | 400  | Bad Request | List is not associated with the project. |
+  | 404  | Not Found  | Project or list does not exist. |
 
 ## Error Handling
-When using the Projects endpoints, common errors may occur. Here are some typical issues and troubleshooting steps:
-- **400 Bad Request**: This often results from invalid input, such as non-existent IDs for participants, lists, or tags. Ensure all IDs are correct and exist in the system by first querying relevant endpoints (e.g., search for members or lists).
-- **401 Unauthorized**: Indicates authentication failure. Verify that the user is logged in and the access token is valid. Check the [Security Guide](Endpoint-Guide-[Security]) for authentication setup.
-- **403 Forbidden**: Occurs if the user lacks permission, such as not being the project author or not having a household selected. Confirm the user's role and household context before making requests.
-- **404 Not Found**: Happens when the specified project, member, list, or tag does not exist. Use search endpoints to verify entity existence prior to operations.
-- **General Troubleshooting**: For persistent errors, inspect request payloads for formatting issues (e.g., correct date formats) and ensure the API path includes any required trailing slashes due to recent changes.
+Common errors when using the Projects endpoints include:
+- **Authentication Errors (401 or 403)**: Ensure you are logged in and have a household selected. Check your session or token validity and verify household selection in your application settings.
+- **Not Found Errors (404)**: Verify that the project ID, member ID, list ID, or tag ID exists and belongs to your household. Use the search endpoint to confirm IDs before other operations.
+- **Bad Request Errors (400)**: This often occurs due to invalid input, such as non-existent IDs or attempting to add duplicates. Validate all IDs and data formats (e.g., use ISO 8601 for dates) before sending requests.
+- **Forbidden Errors (403)**: Confirm you have permission to perform the action, such as being the project author for updates or deletions. Review user roles and household memberships.
 
 ## Tips and Tricks
-- Use the search endpoint efficiently by providing specific filters to reduce data transfer and improve performance.
-- When creating or updating projects, validate associated IDs (e.g., participants, lists) beforehand using their respective search endpoints to avoid 400 errors.
-- For bulk operations, consider using the create or update endpoints with multiple associations in a single request to minimize API calls.
-- Always handle partial updates carefully by only including fields that need changing in the request body.
-- Monitor for breaking changes in the Recent Changes section to keep API integrations up-to-date.
+- Use the search endpoint with various filters to efficiently retrieve specific projects without fetching all data.
+- Validate entity IDs (e.g., members, lists, tags) using the search or other relevant endpoints before creating or updating projects to avoid common 400 errors.
+- For partial updates, only include the fields you want to change in the request body to minimize data transfer and potential errors.
+- When adding or removing associations, handle responses carefully to confirm changes, as some endpoints return simple confirmation messages or no content.
+- Consider caching search results if querying frequently, but always refresh data when modifications are made to ensure accuracy.
