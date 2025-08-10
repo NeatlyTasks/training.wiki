@@ -1,6 +1,6 @@
 # Neatly Wiki Home
 
-Welcome to the Neatly wiki! This page provides an easy-to-understand overview of the Neatly application, designed to help users manage their daily lives, collaborate with family or teams, and stay organized. Neatly is a user-friendly web app focused on simplifying household and group coordination.
+Welcome to the Neatly wiki! This page provides an overview of the Neatly application, designed to help users manage their daily lives, collaborate with family or teams, and stay organized. Neatly is a user-friendly web app focused on simplifying household and group coordination.
 
 ## Introduction
 
