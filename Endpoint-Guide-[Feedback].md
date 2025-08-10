@@ -4,74 +4,94 @@
 - [Endpoints](#endpoints)
   - [1. Create Feedback](#1-create-feedback)
   - [2. Get Feedbacks](#2-get-feedbacks)
+  - [3. Get Feedback Labels](#3-get-feedback-labels)
 - [Error Handling](#error-handling)
 - [Tips and Tricks](#tips-and-tricks)
 
 ## Recent Changes
-This section summarizes key changes to the Feedbacks API based on the last three commits. Changes are presented in reverse chronological order, focusing on how they impact API usage.
+This section summarizes key changes to the Feedbacks API based on the last three commits. Only two commits modified the Feedbacks API and schema files, so changes are listed for those. Summaries focus on user-facing impacts.
 
-- **August 09, 2025**:
-  - Added the Feedbacks API endpoints for creating and retrieving feedback, along with associated schemas.
-  - Introduced new functionality to submit and view feedback entries.
-- **August 08, 2025**:
-  - **Breaking Change:** Updated CORS configuration, which may require frontend applications to adjust their origin settings to ensure compatibility with authenticated requests.
-  - Changed the secure flag for cookies, potentially affecting how access tokens are handled in production environments.
-- **August 03, 2025**:
-  - Updated middleware for handling access tokens, which could influence token expiration and refresh behavior for authenticated endpoints like Feedbacks.
+- **August 10, 2025**:
+  - **Breaking Change:** The `title` field is now required when creating feedback; previously, it was optional, requiring updates to any submitting code.
+  - Added support for specifying feedback labels in the create feedback request to better categorize submissions.
+  - Introduced a new endpoint to retrieve the list of valid feedback labels.
+  - Improved error messages to provide more detail when the feedback feature is disabled due to configuration issues.
+
+- **August 9, 2025**:
+  - Added the Feedbacks API, including endpoints for submitting and retrieving feedback, allowing users to interact with the feature for the first time.
+
+No changes from a third commit as only two relevant commits affected the Feedbacks API and schema files.
 
 ## Overview
-The Feedbacks endpoint allows users to submit and retrieve feedback related to their household, facilitating communication of suggestions, issues, or ideas directly to the system administrators. This feature enhances user engagement by providing a structured way to contribute to improvements, with feedback being stored and potentially actioned externally.
+The Feedbacks endpoint allows users to submit and manage feedback related to their household activities. This feature helps in reporting issues, suggesting improvements, and organizing feedback through labels, which can be synced with external systems for better tracking. By using this API, users can contribute to enhancing the application based on real-world experiences.
 
-For details on authentication, refer to the [Security Guide](Endpoint-Guide-[Security]).
+For authentication details, refer to the [Security Guide](Endpoint-Guide-[Security]).
 
 ## Endpoints
-This section details the available endpoints for interacting with the Feedbacks API. Each endpoint is designed for authenticated users to manage feedback within their household context.
+This section details the available endpoints for the Feedbacks API. Each endpoint is described with its purpose, authentication requirements, HTTP method and path, request body (if applicable), and possible HTTP responses.
 
 ### 1. Create Feedback
-- **Description**: Submits a new feedback entry associated with the user's household. The feedback includes required content and an optional title.
+- **Description**: Submit a new feedback entry associated with the user's current household. The feedback includes a title, content, and optional labels for categorization.
 - **Authentication**: Requires the user to be logged in and have a household selected.
 - **HTTP Method and Path**:
   ```http
   POST /feedbacks
   ```
-- **Request Body Example**: A JSON object is required for this endpoint. The example below shows all possible attributes with comments aligned for readability.
-
+- **Request Body Example**: The request body must include `title` and `content`, with `labels` being optional. Below is an example in JSON with comments:
   ```jsonc
   {
-    "content": "This is a sample feedback about the app.", // Required: String with at least 1 character
-    "title":  "Improvement Suggestion"                     // Optional: String with at least 1 character, can be omitted
+    "title":   "Issue with login process", // Required: String with at least 1 character
+    "content": "Users are experiencing delays when logging in.", // Required: String with at least 1 character
+    "labels":  ["bug", "enhancement"] // Optional: List of strings, must be one of the valid labels (e.g., "bug", "feature_request")
   }
   ```
-
 - **HTTP Responses**:
   | Code | Name              | Description |
   |------|-------------------|-------------|
   | 201  | Created          | Feedback was successfully created and stored. |
-  | 400  | Bad Request      | Invalid request, such as missing required fields or if the feedback feature is disabled. |
-  | 500  | Internal Server Error | An error occurred, for example, during external processing of the feedback. |
+  | 400  | Bad Request      | Request is invalid, such as missing required fields or the feedback feature is disabled. |
+  | 500  | Internal Server Error | An error occurred while processing the request, such as failure in external services. |
 
 ### 2. Get Feedbacks
-- **Description**: Retrieves a list of all feedback entries associated with the user's household.
+- **Description**: Retrieve a list of all feedback entries associated with the user's current household.
 - **Authentication**: Requires the user to be logged in and have a household selected.
 - **HTTP Method and Path**:
   ```http
   GET /feedbacks
   ```
-- **Request Body**: No request body is needed, as this endpoint uses query parameters or authentication context to fetch data.
+- **Request Body**: No request body is needed, as this endpoint uses query parameters or no input data.
 - **HTTP Responses**:
   | Code | Name              | Description |
   |------|-------------------|-------------|
-  | 200  | OK               | Successfully returned a list of feedback entries. |
-  | 400  | Bad Request      | Request failed, such as if the feedback feature is disabled. |
+  | 200  | OK               | Successfully returned the list of feedback entries. |
+  | 400  | Bad Request      | The feedback feature is disabled or an error occurred with the request. |
+  | 500  | Internal Server Error | An unexpected error occurred while fetching data. |
+
+### 3. Get Feedback Labels
+- **Description**: Retrieve the list of valid labels that can be used when submitting feedback, helping users categorize their entries appropriately.
+- **Authentication**: No authentication required.
+- **HTTP Method and Path**:
+  ```http
+  GET /feedbacks/labels
+  ```
+- **Request Body**: No request body is needed, as this endpoint does not accept any input data.
+- **HTTP Responses**:
+  | Code | Name              | Description |
+  |------|-------------------|-------------|
+  | 200  | OK               | Successfully returned the list of available feedback labels. |
 
 ## Error Handling
-When using the Feedbacks API, users may encounter specific errors. Here are common issues and troubleshooting steps:
+When using the Feedbacks API, users may encounter various errors. Here are common issues and troubleshooting steps:
 
-- **400 Bad Request**: This often occurs if the feedback feature is disabled (e.g., due to configuration issues) or if the request body is invalid. Ensure all required fields are provided and check for any system announcements regarding feature availability.
-- **500 Internal Server Error**: Indicates a problem with processing the feedback, such as failures in external integrations. Retry the request after a short delay, or contact support if the issue persists.
-- **Authentication Errors**: If access is denied, verify that the user is logged in and has a household selected. Refer to the [Security Guide](Endpoint-Guide-[Security]) for authentication troubleshooting.
+- **400 Bad Request**: This often occurs if required fields are missing (e.g., `title` or `content` in create feedback) or if the feedback feature is disabled. Ensure all mandatory fields are provided and check if the feature is active in your environment.
+- **401 Unauthorized**: Indicates the user is not logged in. Verify authentication by reviewing the [Security Guide](Endpoint-Guide-[Security]) and ensuring a valid session.
+- **403 Forbidden**: May happen if the user lacks a selected household. Confirm that a household is chosen before making requests that require it.
+- **500 Internal Server Error**: Suggests an issue with external services, such as failure to create a feedback issue. Retry the request after a short delay or contact support if the problem persists.
+- **General Troubleshooting**: Always validate input data against the schema before sending requests. If errors persist, check API logs or ensure the client is using the correct endpoint paths.
 
 ## Tips and Tricks
-- Always ensure a household is selected before making requests, as this is a prerequisite for Feedbacks endpoints.
-- When submitting feedback, provide detailed content to maximize usefulness, but keep titles concise for better organization.
-- Handle potential errors gracefully in your application, such as displaying user-friendly messages for 400 or 500 responses to improve the user experience.
+- **Best Practices for Feedback Submission**: Provide clear and concise `title` and `content` to help with quick understanding. Use labels like "bug" or "feature_request" to categorize feedback effectively, improving response times.
+- **Efficient Retrieval**: When fetching feedbacks, consider the context of the household to avoid retrieving unnecessary data; ensure the household is selected in advance.
+- **Label Usage**: Familiarize yourself with the available labels via the GET /feedbacks/labels endpoint to use the most appropriate ones, enhancing feedback organization.
+- **Error Prevention**: Handle potential authentication errors gracefully in your application by checking user login status before API calls.
+- **Rate Limiting**: Be mindful of making too many requests in a short period, as this could lead to rate limiting or errors; implement retry logic with exponential backoff for robustness.
