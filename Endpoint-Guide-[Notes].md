@@ -5,173 +5,173 @@
   - [1. Create a Note](#1-create-a-note)
   - [2. Update a Note](#2-update-a-note)
   - [3. Delete a Note](#3-delete-a-note)
-  - [4. Search Notes](#4-search-notes)
-  - [5. Add Contributor to a Note](#5-add-contributor-to-a-note)
-  - [6. Remove Contributor from a Note](#6-remove-contributor-from-a-note)
+  - [4. Search for Notes](#4-search-for-notes)
+  - [5. Add a Contributor to a Note](#5-add-a-contributor-to-a-note)
+  - [6. Remove a Contributor from a Note](#6-remove-a-contributor-from-a-note)
 - [Error Handling](#error-handling)
 - [Tips and Tricks](#tips-and-tricks)
 
 ## Recent Changes
-This section summarizes the key changes to the Notes API based on the last three commits that modified the relevant files. Changes are presented in reverse chronological order, focusing on impacts to API usage.
+This section summarizes the key changes to the Notes API based on the last three commits that modified the relevant files. Changes are listed in reverse chronological order, focusing on aspects that affect how users interact with the API.
 
 - **August 03, 2025**:
-  - Updated endpoint paths to include trailing slashes for better URL consistency. **Breaking Change:** Clients must update requests to use paths with trailing slashes, such as PUT /notes/{note_id}/ instead of PUT /notes/{note_id}, to avoid 404 errors.
+  - Modified endpoint paths to include trailing slashes for better URL consistency in update, delete, add contributor, and remove contributor operations. **Breaking Change:** Clients must update their API requests to use the new paths (e.g., `/notes/{note_id}/`) to avoid 404 errors.
   - No other functional changes in this commit.
 
 - **July 11, 2025** (commit c260b70):
-  - Corrected minor documentation issues in endpoint descriptions; no changes to API behavior or schemas.
+  - Corrected a docstring in the create note endpoint; no changes to functionality, request/response schemas, or behavior.
 
 - **July 11, 2025** (commit d22a100):
-  - Fixed formatting in endpoint documentation; no impact on API functionality.
+  - Corrected a docstring in the create note endpoint; no changes to functionality, request/response schemas, or behavior.
 
 ## Overview
-The Notes API allows users to create, manage, and collaborate on notes within a household context. This feature supports organization by enabling the storage of text-based information, assignment of contributors, and tagging for easy retrieval. Benefits include improved collaboration, searchable content, and integration with other household features for a streamlined experience.
-
-For authentication details, refer to the [Security Guide](Endpoint-Guide-[Security]).
+The Notes endpoint allows users to manage notes within their household, facilitating collaboration through features like adding contributors and tags. This helps in organizing information, tracking changes, and sharing details efficiently in a household context. For authentication details, refer to the [Security Guide](Endpoint-Guide-[Security]).
 
 ## Endpoints
-This section details the available endpoints for interacting with the Notes API. Each endpoint is described with its purpose, authentication requirements, HTTP method and path, request body example (if applicable), and possible HTTP responses.
+This section details the available endpoints for interacting with the Notes API. Each endpoint is described with its purpose, authentication requirements, HTTP method and path, request body (if applicable), and possible HTTP responses.
 
 ### 1. Create a Note
-- **Description**: This endpoint creates a new note associated with the user's household. It supports specifying contributors and tags for collaboration and categorization.
+- **Description**: Creates a new note associated with the user's household. The note can include optional contributors and tags.
 - **Authentication**: Requires the user to be logged in and have a household selected.
 - **HTTP Method and Path**:
   ```http
   POST /notes
   ```
-- **Request Body Example**: A JSON object based on the create note schema. The `title` is required, while other fields are optional.
+- **Request Body Example** (JSON format, using jsonc for comments):
   ```jsonc
   {
-    "title":        "Meeting Notes",          // Required: String, minimum length of 1 character
-    "visibility":   "PUBLIC",                 // Optional: Enum (PUBLIC, PRIVATE), defaults to PUBLIC
-    "description":  "Notes from team meeting", // Optional: String, minimum length of 1 character
-    "content":      "Discussed project updates.", // Optional: String, minimum length of 1 character
-    "project_id":   123,                      // Optional: Positive integer, ID of an associated project
-    "contributors": [1, 2],                   // Optional: List of positive integers, IDs of household members
-    "tags":         [101, 102]                // Optional: List of positive integers, IDs of tags
+    "title":        "Meeting Notes",       // Required: String, minimum length 1
+    "visibility":   "PUBLIC",              // Optional: Enum value (e.g., "PUBLIC", "PRIVATE"), default is PUBLIC
+    "description":  "Notes from the team meeting", // Optional: String
+    "content":      "Detailed content here",       // Optional: String
+    "project_id":   123,                     // Optional: Positive integer, ID of the associated project
+    "contributors": [1, 2],                  // Optional: List of member IDs (integers)
+    "tags":         [3, 4]                   // Optional: List of tag IDs (integers)
   }
   ```
 - **HTTP Responses**:
-  | Code | Name          | Description |
+  | Code | Name           | Description |
   |------|---------------|-------------|
   | 201  | Created       | Note was successfully created. |
-  | 400  | Bad Request   | Invalid input, such as non-existent contributor or tag IDs. |
-  | 403  | Forbidden     | User lacks permission to perform the action. |
-  | 404  | Not Found     | Resource not found, e.g., invalid household. |
+  | 400  | Bad Request   | Invalid input data, such as missing required fields or invalid contributor/tag IDs. |
+  | 403  | Forbidden     | User is not authorized to perform the action. |
+  | 404  | Not Found     | Referenced contributors or tags do not exist. |
 
 ### 2. Update a Note
-- **Description**: This endpoint updates an existing note. Only the fields provided in the request are modified, allowing for partial updates. Only the note's author can make changes.
+- **Description**: Updates an existing note. Only the author can make changes, and only provided fields are updated.
 - **Authentication**: Requires the user to be logged in and have a household selected.
 - **HTTP Method and Path**:
   ```http
   PUT /notes/{note_id}/
   ```
-- **Request Body Example**: A JSON object based on the update note schema. All fields are optional for partial updates.
+- **Request Body Example** (JSON format, using jsonc for comments; all fields optional for partial updates):
   ```jsonc
   {
-    "title":        "Updated Meeting Notes",  // Optional: String, minimum length of 1 character
-    "visibility":   "PRIVATE",                // Optional: Enum (PUBLIC, PRIVATE)
-    "description":  "Revised notes",          // Optional: String, minimum length of 1 character
-    "content":      "Added new action items.", // Optional: String, minimum length of 1 character
-    "project_id":   456,                      // Optional: Positive integer, ID of an associated project
-    "contributors": [2, 3],                   // Optional: List of positive integers, IDs of household members
-    "tags":         [102, 103]                // Optional: List of positive integers, IDs of tags
+    "title":        "Updated Meeting Notes", // Optional: String, minimum length 1
+    "visibility":   "PRIVATE",               // Optional: Enum value (e.g., "PUBLIC", "PRIVATE")
+    "description":  "Revised notes",         // Optional: String
+    "content":      "Updated detailed content", // Optional: String
+    "project_id":   456,                     // Optional: Positive integer, ID of the associated project
+    "contributors": [2, 3],                  // Optional: List of member IDs (integers)
+    "tags":         [4, 5]                   // Optional: List of tag IDs (integers)
   }
   ```
 - **HTTP Responses**:
-  | Code | Name          | Description |
+  | Code | Name           | Description |
   |------|---------------|-------------|
   | 200  | OK            | Note was successfully updated. |
-  | 400  | Bad Request   | Invalid input, such as non-existent contributor or tag IDs. |
-  | 403  | Forbidden     | User is not the author and cannot edit the note. |
+  | 400  | Bad Request   | Invalid input data, such as invalid contributor/tag IDs. |
+  | 403  | Forbidden     | User is not the author or not authorized. |
   | 404  | Not Found     | Note does not exist or is not in the user's household. |
 
 ### 3. Delete a Note
-- **Description**: This endpoint deletes an existing note. Only the note's author can perform this action.
+- **Description**: Deletes an existing note. Only the author can perform this action.
 - **Authentication**: Requires the user to be logged in and have a household selected.
 - **HTTP Method and Path**:
   ```http
   DELETE /notes/{note_id}/
   ```
-- **Request Body Example**: No request body is needed for this endpoint, as all necessary information is provided in the path.
+- **Request Body**: No request body is needed for this endpoint.
 - **HTTP Responses**:
-  | Code | Name          | Description |
+  | Code | Name           | Description |
   |------|---------------|-------------|
   | 204  | No Content    | Note was successfully deleted. |
-  | 403  | Forbidden     | User is not the author and cannot delete the note. |
+  | 403  | Forbidden     | User is not the author or not authorized. |
   | 404  | Not Found     | Note does not exist or is not in the user's household. |
 
-### 4. Search Notes
-- **Description**: This endpoint searches for notes within the user's household based on provided filters. If no filters are specified, it returns all notes in the household.
+### 4. Search for Notes
+- **Description**: Searches for notes within the user's household based on provided filters. If no filters are given, all notes in the household are returned.
 - **Authentication**: Requires the user to be logged in and have a household selected.
 - **HTTP Method and Path**:
   ```http
   POST /notes/search/
   ```
-- **Request Body Example**: A JSON object based on the search schema. All fields are optional, allowing flexible querying.
+- **Request Body Example** (JSON format, using jsonc for comments; all fields optional):
   ```jsonc
   {
-    "id":         123,                        // Optional: Positive integer, specific note ID to retrieve
-    "title":      "Meeting",                  // Optional: String, minimum length of 1 character, for title matching
-    "visibility": "PUBLIC",                   // Optional: Enum (PUBLIC, PRIVATE), for visibility filtering
-    "project_id": 456,                        // Optional: Positive integer, ID of an associated project
-    "author_id":  789,                        // Optional: Positive integer, ID of the note's author
-    "active":     true                        // Optional: Boolean, filter for active notes only
+    "id":         123,               // Optional: Positive integer, ID of a specific note
+    "title":      "Meeting",         // Optional: String, filters by note title
+    "visibility": "PUBLIC",          // Optional: Enum value (e.g., "PUBLIC", "PRIVATE")
+    "project_id": 456,               // Optional: Positive integer, ID of the associated project
+    "author_id":  789,               // Optional: Positive integer, ID of the author
+    "active":     true               // Optional: Boolean, filters by active status
   }
   ```
 - **HTTP Responses**:
-  | Code | Name          | Description |
+  | Code | Name           | Description |
   |------|---------------|-------------|
   | 200  | OK            | List of notes matching the search criteria. |
-  | 400  | Bad Request   | Invalid input in the search parameters. |
-  | 404  | Not Found     | Specific note ID was requested but not found. |
+  | 400  | Bad Request   | Invalid input data in the search criteria. |
+  | 404  | Not Found     | Specific note ID searched for does not exist. |
 
-### 5. Add Contributor to a Note
-- **Description**: This endpoint adds a contributor to an existing note. Only the note's author or the contributor themselves can perform this action.
+### 5. Add a Contributor to a Note
+- **Description**: Adds a member as a contributor to an existing note. Only the author or the contributor themselves can perform this action.
 - **Authentication**: Requires the user to be logged in and have a household selected.
 - **HTTP Method and Path**:
   ```http
   POST /notes/{note_id}/contributors/
   ```
-- **Request Body Example**: A JSON object containing the member ID to add.
+- **Request Body Example** (JSON format, using jsonc for comments):
   ```jsonc
   {
-    "member_id":  123                         // Required: Positive integer, ID of the household member to add as contributor
+    "member_id": 123                  // Required: Positive integer, ID of the member to add
   }
   ```
 - **HTTP Responses**:
-  | Code | Name          | Description |
+  | Code | Name           | Description |
   |------|---------------|-------------|
   | 201  | Created       | Contributor was successfully added. |
   | 400  | Bad Request   | Member is already a contributor or invalid input. |
   | 403  | Forbidden     | User is not authorized to add contributors. |
   | 404  | Not Found     | Note or member does not exist. |
 
-### 6. Remove Contributor from a Note
-- **Description**: This endpoint removes a contributor from an existing note. Only the note's author or the contributor themselves can perform this action.
+### 6. Remove a Contributor from a Note
+- **Description**: Removes a member from the contributors list of an existing note. Only the author or the contributor themselves can perform this action.
 - **Authentication**: Requires the user to be logged in and have a household selected.
 - **HTTP Method and Path**:
   ```http
   DELETE /notes/{note_id}/contributors/{member_id}/
   ```
-- **Request Body Example**: No request body is needed, as the member ID is part of the path.
+- **Request Body**: No request body is needed for this endpoint.
 - **HTTP Responses**:
-  | Code | Name          | Description |
+  | Code | Name           | Description |
   |------|---------------|-------------|
   | 204  | No Content    | Contributor was successfully removed. |
-  | 400  | Bad Request   | Member is not a contributor or invalid input. |
+  | 400  | Bad Request   | Member is not a contributor. |
   | 403  | Forbidden     | User is not authorized to remove contributors. |
   | 404  | Not Found     | Note or member does not exist. |
 
 ## Error Handling
-- **400 Bad Request**: Occurs when invalid data is provided, such as non-existent contributor or tag IDs. Ensure all IDs reference existing resources in the household and verify input formats.
-- **403 Forbidden**: Happens when the user lacks permission, e.g., attempting to edit or delete a note not authored by them. Confirm the user is the note's author or the relevant contributor before proceeding.
-- **404 Not Found**: Triggered if the requested note or related resource (e.g., member, tag) does not exist in the household. Double-check resource IDs and ensure they belong to the current household.
-- **General Troubleshooting**: Always include authentication headers and ensure a household is selected. For search operations, test with minimal filters to isolate issues. If errors persist, review the response details for specific messages.
+When using the Notes API, users may encounter various errors. Here are common issues and troubleshooting steps:
+- **400 Bad Request**: Occurs when input data is invalid, such as missing required fields or incorrect IDs. Ensure all required fields are provided and IDs reference existing entities. Check the response detail for specific error messages.
+- **403 Forbidden**: Indicates a lack of authorization, often because the user is not the note's author or does not have permission. Verify that the user is logged in with the correct household and has the necessary role.
+- **404 Not Found**: Happens when the requested note, member, or other referenced entity does not exist. Confirm that IDs are correct and the entity belongs to the user's household.
+- **Authentication Errors**: If authentication fails, ensure the user is logged in and has a household selected. Refer to the [Security Guide](Endpoint-Guide-[Security]) for authentication troubleshooting.
+- General Tip: Always review the response body for detailed error messages, which provide clues for debugging.
 
 ## Tips and Tricks
-- Use the search endpoint with optional filters to efficiently retrieve notes without fetching all data.
-- When creating or updating notes, provide contributor and tag IDs only if they are valid and exist to avoid unnecessary errors.
-- Leverage the update endpoint for partial changes to minimize data transfer and reduce the risk of overwriting unintended fields.
-- For collaborative workflows, add contributors during note creation to streamline permissions.
-- Regularly use the search functionality to filter by attributes like visibility or project ID for better organization.
+- Use the search endpoint with various filters to efficiently retrieve specific notes without fetching all data.
+- When creating or updating notes, validate contributor and tag IDs in advance to avoid common 400 errors.
+- Leverage optional fields like visibility and project_id to organize notes effectively within your household.
+- For bulk operations, consider using the search endpoint first to identify notes, then update or delete them individually.
+- Test endpoints with minimal required fields before adding optional parameters to simplify debugging.
